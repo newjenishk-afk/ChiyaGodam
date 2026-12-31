@@ -432,6 +432,35 @@ export const dataService = {
     });
   },
 
+  async createStaffAccount(input: {
+    email: string;
+    password: string;
+    username: string;
+    displayName: string;
+    role: 'admin' | 'waiter';
+  }): Promise<Profile> {
+    if (DATA_MODE === 'supabase') return supabaseAdapter.createStaffAccount(input);
+    return apiRequest<Profile>('/api/admin/staff', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: input.username,
+        displayName: input.displayName,
+        role: input.role,
+        isActive: true,
+      }),
+    });
+  },
+
+  async resetStaffPassword(staffId: string, newPassword: string): Promise<void> {
+    if (DATA_MODE === 'supabase') return supabaseAdapter.resetStaffPassword(staffId, newPassword);
+    throw new Error('Password reset is only used in Supabase production mode.');
+  },
+
+  async setStaffActive(staffId: string, isActive: boolean): Promise<Profile> {
+    if (DATA_MODE === 'supabase') return supabaseAdapter.setStaffActive(staffId, isActive);
+    throw new Error('Toggle active is only used in Supabase production mode.');
+  },
+
   async upsertStaff(staff: { id?: string; username: string; displayName: string; role: 'admin' | 'waiter'; isActive: boolean }): Promise<Profile> {
     if (DATA_MODE === 'supabase') return supabaseAdapter.upsertStaff(staff);
     return apiRequest<Profile>('/api/admin/staff', {

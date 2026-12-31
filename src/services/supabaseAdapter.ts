@@ -419,6 +419,44 @@ export const supabaseAdapter = {
     };
   },
 
+  async createStaffAccount(input: {
+    email: string;
+    password: string;
+    username: string;
+    displayName: string;
+    role: 'admin' | 'waiter';
+  }): Promise<Profile> {
+    const sb = getSupabaseClient();
+    const { data, error } = await sb.rpc('rpc_admin_create_staff', {
+      p_email: input.email.trim(),
+      p_password: input.password,
+      p_username: input.username.trim().toLowerCase(),
+      p_display_name: input.displayName.trim(),
+      p_role: input.role,
+    });
+    assertNoError(error, 'Failed to create staff login.');
+    return data as Profile;
+  },
+
+  async resetStaffPassword(staffId: string, newPassword: string): Promise<void> {
+    const sb = getSupabaseClient();
+    const { error } = await sb.rpc('rpc_admin_reset_staff_password', {
+      p_staff_id: staffId,
+      p_new_password: newPassword,
+    });
+    assertNoError(error, 'Failed to reset password.');
+  },
+
+  async setStaffActive(staffId: string, isActive: boolean): Promise<Profile> {
+    const sb = getSupabaseClient();
+    const { data, error } = await sb.rpc('rpc_admin_toggle_staff_active', {
+      p_staff_id: staffId,
+      p_is_active: isActive,
+    });
+    assertNoError(error, 'Failed to update staff status.');
+    return data as Profile;
+  },
+
   async upsertStaff(staff: {
     id?: string;
     username: string;
@@ -427,9 +465,7 @@ export const supabaseAdapter = {
     isActive: boolean;
   }): Promise<Profile> {
     if (!staff.id) {
-      throw new Error(
-        'In production mode, create new staff accounts in Supabase Authentication → Users, then link their User UID in the profiles table.'
-      );
+      throw new Error('Use the Create staff login form with email and password.');
     }
     const sb = getSupabaseClient();
     const { data, error } = await sb

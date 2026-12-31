@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import writeXlsxFile, { type Row } from 'write-excel-file/browser';
 import { jsPDF } from 'jspdf';
-import { Download, BellRing, Check, RotateCcw, Plus } from 'lucide-react';
+import { Download, BellRing, Check, RotateCcw, Plus, Copy, KeyRound, Eye, EyeOff } from 'lucide-react';
 import { StaffShell } from '../../components/StaffShell';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useAdminCounts } from './AdminDashboardAndPos';
@@ -192,20 +192,78 @@ export const AdminReportsPage: React.FC = () => {
 };
 
 export const AdminStaffPage: React.FC = () => {
-  const { mode, language, toast, triggerSyncNow } = useApp();
+  const { mode, language, session, toast, triggerSyncNow } = useApp();
   const { snap, pendingOrdersCount, openRequestsCount, unreadNotificationsCount } = useAdminCounts();
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<'admin' | 'waiter'>('waiter');
+  const [saving, setSaving] = useState(false);
+  const [resetTargetId, setResetTargetId] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState('');
+
+  const waiterLoginUrl = `${(snap?.shop.publicOrigin || window.location.origin).replace(/\/+$/, '')}/waiter/login`;
+
+  const handleCopyWaiterUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(waiterLoginUrl);
+      toast({ tone: 'success', title: t(language, 'Waiter login link copied', 'वेटर लगइन लिंक कपी भयो') });
+    } catch {
+      toast({ tone: 'error', title: waiterLoginUrl });
+    }
+  };
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSaving(true);
     try {
-      await dataService.upsertStaff({ username, displayName, role, isActive: true });
+      if (mode === 'supabase') {
+        await dataService.createStaffAccount({
+          email,
+          password,
+          username,
+          displayName,
+          role,
+        });
+        toast({
+          tone: 'success',
+          title: t(language, `${role === 'waiter' ? 'Waiter' : 'Admin'} login created`, 'नयाँ लगइन बन्यो'),
+          description: t(language, `Share ${email} & password with the staff member.`, `${email} र पासवर्ड कर्मचारीलाई दिनुहोस्।`),
+        });
+        setEmail('');
+        setPassword('');
+      } else {
+        await dataService.upsertStaff({ username, displayName, role, isActive: true });
+        toast({ tone: 'success', title: 'Staff member added' });
+      }
       setUsername('');
       setDisplayName('');
       triggerSyncNow();
-      toast({ tone: 'success', title: 'Staff member added' });
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof Error ? err.message : 'Failed.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggleActive = async (staffId: string, nextActive: boolean) => {
+    try {
+      await dataService.setStaffActive(staffId, nextActive);
+      triggerSyncNow();
+      toast({ tone: 'success', title: nextActive ? 'Staff enabled' : 'Staff disabled' });
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof Error ? err.message : 'Failed.' });
+    }
+  };
+
+  const handleResetPassword = async (staffId: string) => {
+    try {
+      await dataService.resetStaffPassword(staffId, resetPassword);
+      setResetTargetId(null);
+      setResetPassword('');
+      toast({ tone: 'success', title: t(language, 'Password updated', 'पासवर्ड अपडेट भयो') });
     } catch (err) {
       toast({ tone: 'error', title: err instanceof Error ? err.message : 'Failed.' });
     }
@@ -220,48 +278,194 @@ export const AdminStaffPage: React.FC = () => {
       unreadNotificationsCount={unreadNotificationsCount}
     >
       <div className="space-y-6">
-        {mode === 'supabase' ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 text-sm text-stone-700 space-y-1">
-            <p className="font-semibold text-[#202824]">Manage real staff logins in Supabase</p>
-            <p className="text-xs text-stone-600 leading-relaxed">
-              For security, create new staff accounts in <strong>Supabase Dashboard → Authentication → Users</strong>, then insert their User UID into the <code className="font-mono">profiles</code> table with role <code className="font-mono">admin</code> or <code className="font-mono">waiter</code>.
+        <div className="rounded-2xl border border-stone-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+              {t(language, 'Waiter login page', 'वेटर लगइन लिंक')}
             </p>
+            <p className="font-mono text-sm text-[#174A3A] break-all">{waiterLoginUrl}</p>
           </div>
-        ) : (
-          <form onSubmit={handleAdd} className="rounded-2xl border border-stone-200 bg-white p-5 flex flex-wrap gap-3 items-end">
+          <button
+            type="button"
+            onClick={handleCopyWaiterUrl}
+            className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl border border-stone-300 px-3.5 text-sm font-semibold text-[#202824] hover:bg-stone-50"
+          >
+            <Copy className="h-4 w-4" /> {t(language, 'Copy link', 'लिंक कपी')}
+          </button>
+        </div>
+
+        <form onSubmit={handleAdd} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-semibold text-[#202824]">
+              {mode === 'supabase'
+                ? t(language, 'Create waiter or admin login', 'नयाँ वेटर वा एडमिन लगइन बनाउनुहोस्')
+                : t(language, 'Add sample staff member', 'नयाँ कर्मचारी थप्नुहोस्')}
+            </h2>
+            <span className="text-xs text-stone-500">
+              {mode === 'supabase'
+                ? t(language, 'Waiters cannot see bills, payments, or udharo.', 'वेटरले बिल र उधारो देख्दैनन्।')
+                : ''}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
             <div>
-              <label className="block text-xs font-semibold mb-1">Username</label>
-              <input required value={username} onChange={(e) => setUsername(e.target.value)} placeholder="ramesh" className="min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm" />
+              <label className="block text-xs font-semibold mb-1">{t(language, 'Full name', 'पूरा नाम')}</label>
+              <input
+                required
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Ramesh Thapa"
+                className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+              />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Full name</label>
-              <input required value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Ramesh Thapa" className="min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm" />
+              <label className="block text-xs font-semibold mb-1">{t(language, 'Username', 'युजरनेम')}</label>
+              <input
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
+                placeholder="ramesh"
+                className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm font-mono"
+              />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Role</label>
-              <select value={role} onChange={(e) => setRole(e.target.value as 'admin' | 'waiter')} className="min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm">
-                <option value="waiter">Waiter</option>
-                <option value="admin">Admin</option>
+              <label className="block text-xs font-semibold mb-1">{t(language, 'Role', 'रोल')}</label>
+              <select
+                value={role}
+                onChange={(e) => setRole(e.target.value as 'admin' | 'waiter')}
+                className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm bg-white"
+              >
+                <option value="waiter">{t(language, 'Waiter', 'वेटर')}</option>
+                <option value="admin">{t(language, 'Admin', 'एडमिन')}</option>
               </select>
             </div>
-            <button type="submit" className="min-h-[42px] inline-flex items-center gap-1.5 rounded-xl bg-[#174A3A] px-4 text-sm font-semibold text-white">
-              <Plus className="h-4 w-4" /> Add staff
+            {mode === 'supabase' && (
+              <>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">{t(language, 'Login email', 'लगइन इमेल')}</label>
+                  <input
+                    required
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="waiter1@chiyagodam.com"
+                    className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1">{t(language, 'Password (min 6 chars)', 'पासवर्ड (कम्तीमा ६ अक्षर)')}</label>
+                  <div className="relative">
+                    <input
+                      required
+                      minLength={6}
+                      type={showPassword ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••"
+                      className="w-full min-h-[42px] rounded-xl border border-stone-300 pl-3 pr-10 text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-800"
+                      aria-label="Toggle password visibility"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+            <button
+              type="submit"
+              disabled={saving}
+              className="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#174A3A] px-4 text-sm font-semibold text-white hover:bg-[#10382C] disabled:opacity-60"
+            >
+              <Plus className="h-4 w-4" />
+              {saving
+                ? t(language, 'Creating...', 'बनाउँदै...')
+                : mode === 'supabase'
+                ? t(language, 'Create login', 'लगइन बनाउनुहोस्')
+                : t(language, 'Add staff', 'कर्मचारी थप्नुहोस्')}
             </button>
-          </form>
-        )}
+          </div>
+        </form>
 
         <div className="rounded-2xl border border-stone-200 bg-white divide-y divide-stone-100">
           {(snap?.staffProfiles || []).map((prof) => {
             const count = (snap?.orders || []).filter((o) => o.createdByStaffId === prof.id).length;
+            const isSelf = session?.user?.id === prof.id;
+            const isResetting = resetTargetId === prof.id;
             return (
-              <div key={prof.id} className="px-5 py-3.5 flex items-center justify-between text-sm">
-                <div>
-                  <p className="font-semibold">{prof.displayName} <span className="font-mono text-xs text-stone-500">@{prof.username}</span></p>
-                  <p className="text-xs text-stone-500 capitalize">{prof.role} · {count} orders entered</p>
+              <div key={prof.id} className="px-5 py-3.5 space-y-2.5 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">
+                      {prof.displayName} <span className="font-mono text-xs text-stone-500">@{prof.username}</span>
+                      {isSelf && <span className="ml-2 text-xs font-normal text-stone-500">({t(language, 'You', 'तपाईं')})</span>}
+                    </p>
+                    <p className="text-xs text-stone-500 capitalize">{prof.role} · {count} orders entered</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-xs font-semibold ${prof.isActive ? 'text-emerald-700' : 'text-stone-400'}`}>
+                      {prof.isActive ? t(language, 'Active', 'सक्रिय') : t(language, 'Disabled', 'बन्द')}
+                    </span>
+                    {mode === 'supabase' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResetTargetId(isResetting ? null : prof.id);
+                            setResetPassword('');
+                          }}
+                          className="min-h-[34px] inline-flex items-center gap-1 rounded-lg border border-stone-200 px-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                        >
+                          <KeyRound className="h-3.5 w-3.5" /> {t(language, 'Reset password', 'पासवर्ड बदल्नुहोस्')}
+                        </button>
+                        {!isSelf && (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(prof.id, !prof.isActive)}
+                            className="min-h-[34px] rounded-lg border border-stone-200 px-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                          >
+                            {prof.isActive ? t(language, 'Disable', 'बन्द गर्नुहोस्') : t(language, 'Enable', 'चालू गर्नुहोस्')}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
-                <span className={`text-xs font-semibold ${prof.isActive ? 'text-emerald-700' : 'text-stone-400'}`}>
-                  {prof.isActive ? 'Active' : 'Inactive'}
-                </span>
+                {mode === 'supabase' && isResetting && (
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      minLength={6}
+                      value={resetPassword}
+                      onChange={(e) => setResetPassword(e.target.value)}
+                      placeholder={t(language, 'New password (min 6 chars)', 'नयाँ पासवर्ड (६+ अक्षर)')}
+                      className="min-h-[36px] flex-1 min-w-[200px] rounded-lg border border-stone-300 px-3 text-xs"
+                    />
+                    <button
+                      type="button"
+                      disabled={resetPassword.length < 6}
+                      onClick={() => handleResetPassword(prof.id)}
+                      className="min-h-[36px] rounded-lg bg-[#174A3A] px-3 text-xs font-semibold text-white disabled:opacity-50"
+                    >
+                      {t(language, 'Save password', 'सेभ गर्नुहोस्')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetTargetId(null);
+                        setResetPassword('');
+                      }}
+                      className="min-h-[36px] rounded-lg border border-stone-200 px-3 text-xs text-stone-600"
+                    >
+                      {t(language, 'Cancel', 'रद्द')}
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
