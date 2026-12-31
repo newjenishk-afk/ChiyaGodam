@@ -1,0 +1,6 @@
+{
+  "name": "Chiya Godam",
+  "description": "Digital menu, QR table ordering, point-of-sale, billing, and udharo credit system for a Nepali tea house.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

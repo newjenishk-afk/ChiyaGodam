@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #174A3A;
+  --color-brand-forest: #10382C;
+  --color-cream: #F8F5EE;
+  --color-tea: #95603D;
+  --color-gold: #D6A65D;
+  --color-ink: #202824;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #202824;
+    background-color: #F8F5EE;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: #174A3A;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@keyframes steamRise {
+  0% { transform: translateY(0) scaleX(1); opacity: 0.7; }
+  50% { transform: translateY(-2px) scaleX(1.06); opacity: 1; }
+  100% { transform: translateY(-4px) scaleX(0.96); opacity: 0.4; }
+}
+
+.steam-anim {
+  animation: steamRise 2.4s ease-in-out infinite alternate;
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-anim {
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+.print-thermal-80 {
+  width: 80mm;
+  max-width: 80mm;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.print-thermal-58 {
+  width: 58mm;
+  max-width: 58mm;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
