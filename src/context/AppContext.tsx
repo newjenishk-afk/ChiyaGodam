@@ -41,6 +41,9 @@ interface AppContextValue {
   triggerSyncNow: () => void;
   guestBinding: GuestBinding | null;
   setGuestBinding: (binding: GuestBinding | null) => void;
+  qrScannerOpen: boolean;
+  openQrScanner: () => void;
+  closeQrScanner: () => void;
   cart: CartItem[];
   cartTableId: string | null;
   addToCart: (item: Omit<CartItem, 'key'>, tableId: string | null) => { needsConfirmSwitch: boolean };
@@ -90,9 +93,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const soundRef = useRef(soundEnabled);
   soundRef.current = soundEnabled;
+
+  const openQrScanner = useCallback(() => setQrScannerOpen(true), []);
+  const closeQrScanner = useCallback(() => setQrScannerOpen(false), []);
 
   const toast = useCallback((t: Omit<ToastMessage, 'id'>) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -253,6 +260,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           .on('postgres_changes', { event: '*', schema: 'public', table: 'table_sessions' }, () => {
             if (!active) return;
             queryClient.invalidateQueries({ queryKey: ['staff-snapshot'] });
+            queryClient.invalidateQueries({ queryKey: ['guest-snapshot'] });
             setLastSyncedAt(new Date().toISOString());
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => {
@@ -385,6 +393,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         triggerSyncNow,
         guestBinding,
         setGuestBinding,
+        qrScannerOpen,
+        openQrScanner,
+        closeQrScanner,
         cart: cartState.items,
         cartTableId: cartState.tableId,
         addToCart,

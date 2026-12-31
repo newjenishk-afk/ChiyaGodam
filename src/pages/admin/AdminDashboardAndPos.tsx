@@ -9,7 +9,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from 'recharts';
-import { Search, ArrowRightLeft, XCircle, Minus, Plus, Receipt, QrCode, ShoppingBag, BookOpenCheck } from 'lucide-react';
+import { Search, ArrowRightLeft, XCircle, Minus, Plus, Receipt, QrCode, ShoppingBag, BookOpenCheck, Trash2, RotateCcw } from 'lucide-react';
 import { StaffShell } from '../../components/StaffShell';
 import { PosOrderWorkspace } from '../../components/PosOrderWorkspace';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -325,6 +325,14 @@ export const AdminOrdersPage: React.FC = () => {
   const [transferOrder, setTransferOrder] = useState<Order | null>(null);
   const [targetTableId, setTargetTableId] = useState('');
 
+  const openSessionIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of snap?.sessions || []) {
+      if (s.status === 'open') set.add(s.id);
+    }
+    return set;
+  }, [snap?.sessions]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (snap?.orders || []).filter((o) => {
@@ -347,10 +355,27 @@ export const AdminOrdersPage: React.FC = () => {
 
   const editQty = async (orderId: string, itemId: string, qty: number) => {
     try {
-      await dataService.editOrderItem(orderId, itemId, qty <= 0 ? { isCancelled: true } : { quantity: qty });
+      await dataService.editOrderItem(
+        orderId,
+        itemId,
+        qty <= 0 ? { isCancelled: true, reason: 'Returned / removed by admin' } : { quantity: qty }
+      );
       triggerSyncNow();
+      if (qty <= 0) {
+        toast({ tone: 'info', title: t(language, 'Item returned / removed', 'परिकार हटाइयो') });
+      }
     } catch (err) {
       toast({ tone: 'error', title: err instanceof Error ? err.message : 'Unable to edit item.' });
+    }
+  };
+
+  const restoreItem = async (orderId: string, itemId: string) => {
+    try {
+      await dataService.editOrderItem(orderId, itemId, { isCancelled: false });
+      triggerSyncNow();
+      toast({ tone: 'success', title: t(language, 'Item restored', 'परिकार पुनः थपियो') });
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof Error ? err.message : 'Unable to restore item.' });
     }
   };
 
@@ -410,6 +435,7 @@ export const AdminOrdersPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {filtered.map((order) => {
               const next = getNextOrderStatus(order.status);
+              const isVisitOpen = openSessionIds.has(order.sessionId);
               return (
                 <article key={order.id} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -425,22 +451,25 @@ export const AdminOrdersPage: React.FC = () => {
                   <div className="divide-y divide-stone-100 border-t border-stone-100 pt-2">
                     {order.items.map((item) => (
                       <div key={item.id} className="py-2 flex items-center justify-between gap-2 text-sm">
-                        <div className={item.isCancelled ? 'line-through text-stone-400' : 'min-w-0'}>
-                          <p className="font-medium truncate">
+                        <div className="min-w-0">
+                          <p className={`font-medium truncate ${item.isCancelled ? 'line-through text-stone-400' : ''}`}>
                             {language === 'ne' ? item.productNameNe : item.productName}
                           </p>
                           {item.options.length > 0 && (
                             <p className="text-[11px] text-stone-500">{item.options.map((o) => o.label).join(', ')}</p>
                           )}
+                          {item.isCancelled && (
+                            <p className="text-[11px] text-red-600">{t(language, 'Returned / removed', 'हटाइयो')}</p>
+                          )}
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {order.status !== 'cancelled' && !item.isCancelled && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isVisitOpen && order.status !== 'cancelled' && !item.isCancelled && (
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"
                                 onClick={() => editQty(order.id, item.id, item.quantity - 1)}
                                 aria-label={`Decrease ${item.productName}`}
-                                className="h-7 w-7 rounded border border-stone-200 flex items-center justify-center text-xs"
+                                className="h-7 w-7 rounded border border-stone-200 flex items-center justify-center text-xs hover:bg-stone-50"
                               >
                                 <Minus className="h-3 w-3" />
                               </button>
@@ -449,13 +478,35 @@ export const AdminOrdersPage: React.FC = () => {
                                 type="button"
                                 onClick={() => editQty(order.id, item.id, item.quantity + 1)}
                                 aria-label={`Increase ${item.productName}`}
-                                className="h-7 w-7 rounded border border-stone-200 flex items-center justify-center text-xs"
+                                className="h-7 w-7 rounded border border-stone-200 flex items-center justify-center text-xs hover:bg-stone-50"
                               >
                                 <Plus className="h-3 w-3" />
                               </button>
+                              <button
+                                type="button"
+                                onClick={() => editQty(order.id, item.id, 0)}
+                                aria-label={`Remove ${item.productName}`}
+                                title={t(language, 'Return / remove item', 'हटाउनुहोस्')}
+                                className="h-7 w-7 rounded border border-red-200 text-red-600 flex items-center justify-center hover:bg-red-50"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
                             </div>
                           )}
-                          <span className="font-mono text-xs tabular-nums w-16 text-right">{formatNPR(item.lineTotalPaisa)}</span>
+                          {isVisitOpen && item.isCancelled && (
+                            <button
+                              type="button"
+                              onClick={() => restoreItem(order.id, item.id)}
+                              className="h-7 px-2 rounded border border-stone-200 text-[11px] font-medium text-stone-600 hover:bg-stone-50 inline-flex items-center gap-1"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              {t(language, 'Undo', 'फर्काउ')}
+                            </button>
+                          )}
+                          {!isVisitOpen && (
+                            <span className="font-mono text-xs text-stone-500">×{item.quantity}</span>
+                          )}
+                          <span className={`font-mono text-xs tabular-nums w-16 text-right ${item.isCancelled ? 'line-through text-stone-400' : ''}`}>{formatNPR(item.lineTotalPaisa)}</span>
                         </div>
                       </div>
                     ))}

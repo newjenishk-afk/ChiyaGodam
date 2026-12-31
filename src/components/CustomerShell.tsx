@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ShoppingBag, ClipboardList, BellRing, UtensilsCrossed, X, Check } from 'lucide-react';
+import { ShoppingBag, ClipboardList, BellRing, UtensilsCrossed, X, Check, QrCode, ShieldCheck } from 'lucide-react';
 import type { WaiterRequestReason } from '../types/domain';
 import { useApp } from '../context/AppContext';
 import { BrandMark } from './BrandMark';
 import { PWAInstallButton } from './PWAInstallButton';
+import { QrScannerModal } from './QrScannerModal';
 import { labelRequestReason, t, UI_COPY } from '../lib/i18n';
 import { dataService } from '../services/dataService';
 
@@ -22,7 +23,18 @@ export const CustomerShell: React.FC<{
   hasValidTable?: boolean;
 }> = ({ children, activeTableName, hasValidTable = false }) => {
   const location = useLocation();
-  const { mode, language, setLanguage, cart, guestBinding, toast, triggerSyncNow } = useApp();
+  const {
+    mode,
+    language,
+    setLanguage,
+    cart,
+    guestBinding,
+    qrScannerOpen,
+    openQrScanner,
+    closeQrScanner,
+    toast,
+    triggerSyncNow,
+  } = useApp();
   const [callModalOpen, setCallModalOpen] = useState(false);
   const [callingReason, setCallingReason] = useState<WaiterRequestReason | null>(null);
 
@@ -65,13 +77,13 @@ export const CustomerShell: React.FC<{
       )}
 
       {/* Clean 3-zone top header */}
-      <header className="sticky top-0 z-30 h-14 bg-[#F8F5EE]/95 backdrop-blur border-b border-stone-200/80 px-4 lg:px-8 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 h-14 bg-[#F8F5EE]/95 backdrop-blur border-b border-stone-200/80 px-3 sm:px-4 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
         <Link
           to={guestBinding ? `/t/${guestBinding.tableToken}` : '/'}
-          className="inline-flex items-center gap-2 font-bold text-[#174A3A] tracking-tight whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 sm:gap-2 font-bold text-[#174A3A] tracking-tight whitespace-nowrap shrink-0"
         >
-          <BrandMark size={24} />
-          <span className="text-base">{t(language, 'Chiya Godam', 'चिया गोदाम')}</span>
+          <BrandMark size={22} />
+          <span className="text-sm sm:text-base">{t(language, 'Chiya Godam', 'चिया गोदाम')}</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-stone-700">
@@ -99,7 +111,18 @@ export const CustomerShell: React.FC<{
           </button>
         </nav>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {!hasValidTable && (
+            <button
+              type="button"
+              onClick={openQrScanner}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#174A3A]/30 bg-[#D6A65D]/20 px-2 sm:px-3 py-1.5 text-xs font-semibold text-[#10382C] hover:bg-[#D6A65D]/35 transition-colors whitespace-nowrap shrink-0"
+            >
+              <QrCode className="h-3.5 w-3.5 text-[#174A3A]" />
+              <span className="sm:hidden">{t(language, 'Scan QR', 'QR स्क्यान')}</span>
+              <span className="hidden sm:inline">{t(language, 'Scan for Table', 'टेबल QR स्क्यान')}</span>
+            </button>
+          )}
           <div className="md:hidden">
             <button
               type="button"
@@ -117,7 +140,7 @@ export const CustomerShell: React.FC<{
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#174A3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#10382C] transition-colors whitespace-nowrap shrink-0"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
-            <span>{t(language, UI_COPY.cart.en, UI_COPY.cart.ne)}</span>
+            <span className="hidden sm:inline">{t(language, UI_COPY.cart.en, UI_COPY.cart.ne)}</span>
             {cartCount > 0 && (
               <span className="font-mono tabular-nums text-[#D6A65D]">({cartCount})</span>
             )}
@@ -125,15 +148,19 @@ export const CustomerShell: React.FC<{
         </div>
       </header>
 
-      <main className="flex-1 pb-24 md:pb-12">{children}</main>
+      <main className="flex-1 pb-6 md:pb-12">{children}</main>
 
-      {/* Quiet footer */}
-      <footer className="hidden md:block border-t border-stone-200 bg-white py-6 px-8 text-xs text-stone-500">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <p>{t(language, 'Chiya Godam · Patan Durbar Road, Lalitpur', 'चिया गोदाम · पाटन दरबार रोड, ललितपुर')}</p>
-          <div className="flex items-center gap-5">
-            <span>{t(language, 'Open 06:30 AM – 08:30 PM', 'खुला ६:३० बिहान – ८:३० बेलुका')}</span>
-            <Link to="/login" className="text-stone-500 hover:text-[#174A3A]">
+      {/* Quiet footer (Desktop + Mobile Staff Login access) */}
+      <footer className="border-t border-stone-200 bg-white py-4 md:py-6 px-4 md:px-8 pb-20 md:pb-6 text-xs text-stone-500">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-center sm:text-left">{t(language, 'Chiya Godam · Patan Durbar Road, Lalitpur', 'चिया गोदाम · पाटन दरबार रोड, ललितपुर')}</p>
+          <div className="flex flex-wrap items-center justify-center gap-4 md:gap-5">
+            <span className="hidden md:inline">{t(language, 'Open 06:30 AM – 08:30 PM', 'खुला ६:३० बिहान – ८:३० बेलुका')}</span>
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-[#F8F5EE] px-3 py-1.5 md:border-0 md:bg-transparent md:px-0 md:py-0 font-medium text-[#174A3A] md:text-stone-500 hover:text-[#174A3A]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5 md:hidden" />
               {t(language, UI_COPY.staffLogin.en, UI_COPY.staffLogin.ne)}
             </Link>
           </div>
@@ -225,6 +252,7 @@ export const CustomerShell: React.FC<{
           </div>
         </div>
       )}
+      <QrScannerModal open={qrScannerOpen} onClose={closeQrScanner} />
     </div>
   );
 };

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { extractTableTokenFromQr } from './qrScanner';
 import assert from 'node:assert/strict';
 import {
   calculateBillTotals,
@@ -136,3 +137,15 @@ test('order status workflow requires acceptance and prevents reverting served or
   assert.equal(canTransitionOrderStatus('served', 'cancelled'), false);
   assert.equal(canTransitionOrderStatus('cancelled', 'accepted'), false);
 });
+
+test('extractTableTokenFromQr parses valid table QR URLs and rejects unrelated codes', () => {
+  assert.equal(extractTableTokenFromQr('https://chiyagodam.workers.dev/t/abc123def456'), 'abc123def456');
+  assert.equal(extractTableTokenFromQr('https://chiyagodam.com.np/t/tbl_01_token99/?ref=qr#top'), 'tbl_01_token99');
+  assert.equal(extractTableTokenFromQr('/t/local-token-888'), 'local-token-888');
+  assert.equal(extractTableTokenFromQr('t/no-leading-slash-77'), 'no-leading-slash-77');
+  assert.equal(extractTableTokenFromQr('https://example.com/other/path'), null);
+  assert.equal(extractTableTokenFromQr('https://example.com/t/short'), null);
+  assert.equal(extractTableTokenFromQr('not a url at all'), null);
+  assert.equal(extractTableTokenFromQr(''), null);
+});
+

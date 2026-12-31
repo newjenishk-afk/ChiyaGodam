@@ -652,8 +652,8 @@ export class ChiyaGodamStore {
       const order = this.state.orders.find((o) => o.id === orderId);
       if (!order) throw new DomainError('Order not found.', 404, 'NOT_FOUND');
 
-      if (nextStatus === 'cancelled' && actor.role !== 'admin') {
-        throw new DomainError('Only an admin can cancel an order.', 403, 'FORBIDDEN');
+      if (nextStatus === 'cancelled' && actor.role !== 'admin' && actor.role !== 'waiter') {
+        throw new DomainError('Only staff can cancel an order.', 403, 'FORBIDDEN');
       }
 
       if (order.status === nextStatus) return order;
@@ -716,7 +716,9 @@ export class ChiyaGodamStore {
     actor: Actor
   ): Promise<Order> {
     return this.withLock(() => {
-      this.assertAdmin(actor);
+      if (actor.role !== 'admin' && actor.role !== 'waiter') {
+        throw new DomainError('Only staff can edit or return order items.', 403, 'FORBIDDEN');
+      }
       const order = this.state.orders.find((o) => o.id === orderId);
       if (!order) throw new DomainError('Order not found.', 404, 'NOT_FOUND');
       const session = this.state.sessions.find((s) => s.id === order.sessionId);
@@ -728,7 +730,7 @@ export class ChiyaGodamStore {
 
       if (typeof patch.isCancelled === 'boolean') {
         item.isCancelled = patch.isCancelled;
-        item.cancelledReason = patch.isCancelled ? patch.reason || 'Cancelled by admin' : undefined;
+        item.cancelledReason = patch.isCancelled ? patch.reason || `Returned/removed by ${actor.name}` : undefined;
       }
       if (typeof patch.quantity === 'number') {
         const qty = Math.floor(patch.quantity);
@@ -740,7 +742,10 @@ export class ChiyaGodamStore {
       order.subtotalPaisa = order.items.filter((i) => !i.isCancelled).reduce((s, i) => s + i.lineTotalPaisa, 0);
       if (order.items.every((i) => i.isCancelled)) {
         order.status = 'cancelled';
-        order.cancelReason = patch.reason || 'All items cancelled';
+        order.cancelReason = patch.reason || 'All items returned/removed';
+      } else if (order.status === 'cancelled' && patch.isCancelled === false) {
+        order.status = 'accepted';
+        order.cancelReason = undefined;
       }
       order.updatedAt = new Date().toISOString();
 
@@ -1364,6 +1369,145 @@ export class ChiyaGodamStore {
       );
       this.emit({ type: 'credit:updated', tableId: table.id, entityId: credit.id });
       return result;
+    });
+  }
+
+  public async createManualCredit(params: {
+    customerName: string;
+    customerPhone?: string | null;
+    amountPaisa: number;
+    dueDate?: string | null;
+    notes?: string;
+    idempotencyKey: string;
+    actor: Actor;
+  }): Promise<CustomerCredit> {
+    return this.withLock(() => {
+      this.assertAdmin(params.actor);
+      const existing = this.state.idempotencyRecords[`manual-credit:${params.idempotencyKey}`] as
+        | CustomerCredit
+        | undefined;
+      if (existing) return existing;
+
+      const name = params.customerName.trim();
+      if (name.length < 2) {
+        throw new DomainError('Enter customer name (at least 2 characters).', 400, 'INVALID_CUSTOMER_NAME');
+      }
+      const phone = (params.customerPhone || '').trim() || null;
+      if (phone && !/^[0-9+\-\s()]{5,20}$/.test(phone)) {
+        throw new DomainError('Enter a valid phone number or leave it blank.', 400, 'INVALID_PHONE');
+      }
+      const amountPaisa = Math.round(params.amountPaisa);
+      if (!Number.isInteger(amountPaisa) || amountPaisa <= 0) {
+        throw new DomainError('Enter an amount greater than Rs. 0.', 400, 'INVALID_AMOUNT');
+      }
+      const rawDue = (params.dueDate || '').trim();
+      const dueDate = rawDue.length > 0 ? rawDue : null;
+      if (dueDate && !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+        throw new DomainError('Select a valid due date or leave it blank.', 400, 'INVALID_DUE_DATE');
+      }
+      const notes = (params.notes || '').trim().slice(0, 180);
+
+      this.state.counters.bill += 1;
+      const billNumber = `INV-${String(this.state.counters.bill).padStart(4, '0')}`;
+      this.state.counters.credit += 1;
+      const creditNumber = `CRD-${String(this.state.counters.credit).padStart(4, '0')}`;
+      const issueDate = this.getBusinessDate();
+      const now = new Date().toISOString();
+      const billId = uid('bill');
+      const creditId = uid('crd');
+      const itemLabel = notes || 'Manual Udharo Entry';
+
+      const bill: Bill = {
+        id: billId,
+        billNumber,
+        sessionId: '',
+        tableId: '',
+        tableName: 'Manual Entry',
+        items: [
+          {
+            id: uid('bi'),
+            productId: 'manual-udharo',
+            productName: itemLabel,
+            productNameNe: notes || 'म्यानुअल उधारो',
+            unitPricePaisa: amountPaisa,
+            quantity: 1,
+            optionsLabel: '',
+            lineTotalPaisa: amountPaisa,
+          },
+        ],
+        subtotalPaisa: amountPaisa,
+        discountType: 'none',
+        discountValue: 0,
+        discountPaisa: 0,
+        serviceEnabled: false,
+        serviceRateBps: 0,
+        servicePaisa: 0,
+        taxEnabled: false,
+        vatRateBps: 0,
+        vatPaisa: 0,
+        grandTotalPaisa: amountPaisa,
+        status: 'credit',
+        issuedById: params.actor.id,
+        issuedByName: params.actor.name,
+        businessDate: issueDate,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      const credit: CustomerCredit = {
+        id: creditId,
+        creditNumber,
+        billId,
+        billNumber,
+        tableId: '',
+        tableName: 'Manual Entry',
+        customerRef: name,
+        customerPhone: phone,
+        notes,
+        amountPaisa,
+        paidUpfrontPaisa: 0,
+        upfrontPaymentId: null,
+        status: 'outstanding',
+        issueDate,
+        dueDate,
+        issuedById: params.actor.id,
+        issuedByName: params.actor.name,
+        billSnapshot: bill,
+        settledAt: null,
+        settledBusinessDate: null,
+        settledById: null,
+        settledByName: null,
+        settledMethod: null,
+        settledPaymentId: null,
+        settledReceiptNumber: null,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      this.state.bills.push(bill);
+      this.state.credits.push(credit);
+      this.state.idempotencyRecords[`manual-credit:${params.idempotencyKey}`] = credit;
+
+      const creditRs = Math.round(amountPaisa / 100);
+      this.pushNotification(
+        'credit_issued',
+        `Manual udharo · ${creditNumber}`,
+        `म्यानुअल उधारो · ${creditNumber}`,
+        `${name}${phone ? ` (${phone})` : ''} owes Rs. ${creditRs}.`,
+        `${name} को उधारो रु ${creditRs}।`,
+        null,
+        'Manual Entry',
+        credit.id
+      );
+      this.logActivity(
+        params.actor,
+        'manual_credit_created',
+        'credit',
+        credit.id,
+        `${creditNumber} created manually for ${name}${phone ? ` (${phone})` : ''} · Rs. ${creditRs}`
+      );
+      this.emit({ type: 'credit:updated', entityId: credit.id });
+      return credit;
     });
   }
 

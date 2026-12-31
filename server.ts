@@ -578,6 +578,32 @@ async function startServer() {
     }
   });
 
+  app.post('/api/admin/credits/manual', async (req, res) => {
+    const actor = requireStaff(req, res);
+    if (!actor) return;
+    try {
+      const body = z.object({
+        customerName: z.string().min(2).max(80),
+        customerPhone: z.string().max(25).nullable().optional(),
+        amountPaisa: z.number().int().min(1),
+        dueDate: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal(''), z.null()]).optional(),
+        notes: z.string().max(180).optional(),
+        idempotencyKey: z.string().min(6),
+      }).parse(req.body);
+      res.status(201).json(await store.createManualCredit({
+        customerName: body.customerName,
+        customerPhone: body.customerPhone || null,
+        amountPaisa: body.amountPaisa,
+        dueDate: body.dueDate || null,
+        notes: body.notes || '',
+        idempotencyKey: body.idempotencyKey,
+        actor,
+      }));
+    } catch (err) {
+      handleError(res, err);
+    }
+  });
+
   app.post('/api/admin/credits/:creditId/settle', async (req, res) => {
     const actor = requireStaff(req, res);
     if (!actor) return;

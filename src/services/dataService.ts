@@ -404,6 +404,21 @@ export const dataService = {
     });
   },
 
+  async createManualCredit(params: {
+    customerName: string;
+    customerPhone?: string | null;
+    amountPaisa: number;
+    dueDate?: string | null;
+    notes?: string;
+    idempotencyKey: string;
+  }): Promise<CustomerCredit> {
+    if (DATA_MODE === 'supabase') return supabaseAdapter.createManualCredit(params);
+    return apiRequest<CustomerCredit>('/api/admin/credits/manual', {
+      method: 'POST',
+      body: JSON.stringify(params),
+    });
+  },
+
   async settleCredit(creditId: string, params: {
     method: PaymentMethod;
     digitalVerified?: boolean;

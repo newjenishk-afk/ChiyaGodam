@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { RefreshCw, QrCode, CheckCircle2, Clock } from 'lucide-react';
@@ -13,7 +13,8 @@ import type { OrderStatus } from '../../types/domain';
 const TIMELINE_STEPS: OrderStatus[] = ['pending', 'accepted', 'preparing', 'ready', 'served'];
 
 export const MyOrdersPage: React.FC = () => {
-  const { language, guestBinding, markSynced } = useApp();
+  const { language, guestBinding, setGuestBinding, cartTableId, replaceCartWithTable, openQrScanner, toast, markSynced } = useApp();
+  const endedSessionIdRef = useRef<string | null>(null);
 
   const ordersQuery = useQuery({
     queryKey: ['guest-snapshot', guestBinding?.tableToken, guestBinding?.guestSessionId],
@@ -26,8 +27,28 @@ export const MyOrdersPage: React.FC = () => {
       markSynced(snap.syncedAt);
       return snap;
     },
+    retry: false,
     refetchInterval: 3000,
   });
+
+  useEffect(() => {
+    if (ordersQuery.error && guestBinding && endedSessionIdRef.current !== guestBinding.guestSessionId) {
+      endedSessionIdRef.current = guestBinding.guestSessionId;
+      if (cartTableId === guestBinding.tableId) {
+        replaceCartWithTable(null, true);
+      }
+      setGuestBinding(null);
+      toast({
+        tone: 'info',
+        title: t(language, 'Your table session has ended', 'तपाईंको टेबल सत्र समाप्त भयो'),
+        description: t(
+          language,
+          'Bill paid or table closed. Scan a table QR to order again.',
+          'बिल तिरियो वा टेबल बन्द भयो। फेरि अर्डर गर्न QR स्क्यान गर्नुहोस्।'
+        ),
+      });
+    }
+  }, [ordersQuery.error, guestBinding, cartTableId, replaceCartWithTable, setGuestBinding, toast, language]);
 
   const orders = ordersQuery.data?.myOrders || [];
   const requests = ordersQuery.data?.myRequests || [];
@@ -59,7 +80,7 @@ export const MyOrdersPage: React.FC = () => {
         </div>
 
         {!guestBinding ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center space-y-3">
+          <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center space-y-4">
             <QrCode className="h-8 w-8 text-[#174A3A] mx-auto" />
             <p className="font-semibold text-[#202824]">
               {t(language, 'No active table session', 'कुनै सक्रिय टेबल सत्र छैन')}
@@ -67,6 +88,14 @@ export const MyOrdersPage: React.FC = () => {
             <p className="text-sm text-stone-600">
               {t(language, 'Scan the QR code at your table to view your private order status.', 'आफ्नो अर्डर स्थिति हेर्न टेबलको QR स्क्यान गर्नुहोस्।')}
             </p>
+            <button
+              type="button"
+              onClick={openQrScanner}
+              className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#174A3A] px-5 text-sm font-semibold text-white hover:bg-[#10382C]"
+            >
+              <QrCode className="h-4 w-4" />
+              {t(language, 'Scan for Table', 'टेबल QR स्क्यान')}
+            </button>
           </div>
         ) : ordersQuery.error ? (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">

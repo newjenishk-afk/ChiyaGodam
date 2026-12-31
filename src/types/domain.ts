@@ -330,6 +330,8 @@ export interface CustomerCredit {
   tableId: string;
   tableName: string;
   customerRef: string; // Name in prod, "Guest 104" in shared-demo
+  customerPhone?: string | null; // Optional phone number for manual/prod udharo entries
+  notes?: string; // Optional description/note
   amountPaisa: number; // Remaining unpaid credit balance owed
   paidUpfrontPaisa?: number; // Amount paid immediately at checkout (e.g. half cash/digital)
   upfrontPaymentId?: string | null; // Payment ID if paidUpfrontPaisa > 0

@@ -78,6 +78,10 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     if (credit) {
       doc.text(`Credit: ${credit.creditNumber} (${credit.customerRef})`, left, y);
       y += 4;
+      if (credit.customerPhone) {
+        doc.text(`Phone: ${credit.customerPhone}`, left, y);
+        y += 4;
+      }
       if (credit.dueDate) {
         doc.text(`Due: ${credit.dueDate}`, left, y);
         y += 4;
@@ -235,6 +239,12 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
                     <span>Customer</span>
                     <span>{credit.customerRef}</span>
                   </div>
+                  {credit.customerPhone && (
+                    <div className="flex justify-between">
+                      <span>Phone</span>
+                      <span>{credit.customerPhone}</span>
+                    </div>
+                  )}
                   {credit.dueDate && (
                     <div className="flex justify-between">
                       <span>Due Date</span>

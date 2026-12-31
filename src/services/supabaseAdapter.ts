@@ -323,6 +323,24 @@ export const supabaseAdapter = {
     });
   },
 
+  async createManualCredit(params: {
+    customerName: string;
+    customerPhone?: string | null;
+    amountPaisa: number;
+    dueDate?: string | null;
+    notes?: string;
+    idempotencyKey: string;
+  }): Promise<CustomerCredit> {
+    return callRpc<CustomerCredit>('rpc_create_manual_credit', {
+      p_customer_name: params.customerName,
+      p_customer_phone: params.customerPhone || null,
+      p_amount_paisa: params.amountPaisa,
+      p_due_date: params.dueDate || null,
+      p_notes: params.notes || '',
+      p_idempotency_key: params.idempotencyKey,
+    });
+  },
+
   async settleCredit(
     creditId: string,
     params: {

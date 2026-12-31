@@ -256,3 +256,140 @@ test('split credit: half paid upfront and half on udharo with no due date', asyn
   assert.equal(allPayments.length, 2);
   assert.equal(allPayments.reduce((s, p) => s + p.amountDuePaisa, 0), 36000);
 });
+
+test('waiter and admin can edit qty, return/remove items, undo removal, and cancel mistaken orders on open visits', async () => {
+  const store = new ChiyaGodamStore(null);
+  const table05 = store.getStaffSnapshot(admin, 'shared-demo').tables.find((t) => t.code === '05')!;
+
+  const ord = await store.placeOrder({
+    source: 'waiter',
+    tableId: table05.id,
+    actor: waiter,
+    items: [
+      { productId: 'prod-milk-tea', quantity: 2 },
+      { productId: 'prod-samosa-plate', quantity: 1 },
+    ],
+    idempotencyKey: 'waiter-edit-ord-1',
+  });
+  assert.equal(ord.subtotalPaisa, 11000);
+  const teaItem = ord.items.find((i) => i.productId === 'prod-milk-tea')!;
+  const samosaItem = ord.items.find((i) => i.productId === 'prod-samosa-plate')!;
+
+  // Waiter reduces Milk Tea from 2 -> 1
+  const afterReduce = await store.editOrderItem(
+    ord.id,
+    teaItem.id,
+    { quantity: 1, reason: 'Customer returned 1 cup' },
+    waiter
+  );
+  assert.equal(afterReduce.subtotalPaisa, 8000);
+
+  // Waiter removes/returns Samosa Plate (isCancelled: true)
+  const afterRemove = await store.editOrderItem(
+    ord.id,
+    samosaItem.id,
+    { isCancelled: true, reason: 'Ordered by mistake' },
+    waiter
+  );
+  assert.equal(afterRemove.subtotalPaisa, 3000);
+  assert.equal(afterRemove.items.find((i) => i.id === samosaItem.id)?.isCancelled, true);
+
+  // Waiter removes the last remaining item -> order auto-cancels with subtotal 0
+  const afterRemoveAll = await store.editOrderItem(
+    ord.id,
+    teaItem.id,
+    { isCancelled: true, reason: 'Cancelled table item' },
+    waiter
+  );
+  assert.equal(afterRemoveAll.status, 'cancelled');
+  assert.equal(afterRemoveAll.subtotalPaisa, 0);
+
+  // Waiter undoes/restores the Milk Tea -> order auto-restores to accepted
+  const afterUndo = await store.editOrderItem(
+    ord.id,
+    teaItem.id,
+    { isCancelled: false, reason: 'Undo item removal' },
+    waiter
+  );
+  assert.equal(afterUndo.status, 'accepted');
+  assert.equal(afterUndo.subtotalPaisa, 3000);
+
+  // Waiter can cancel an unserved order directly
+  const afterCancel = await store.updateOrderStatus(ord.id, 'cancelled', waiter, 'Customer cancelled order');
+  assert.equal(afterCancel.status, 'cancelled');
+  assert.equal(afterCancel.subtotalPaisa, 0);
+
+  // Waiter can restore again, then once checkout is locked, editing is blocked
+  await store.editOrderItem(
+    ord.id,
+    teaItem.id,
+    { isCancelled: false, reason: 'Re-add for checkout lock test' },
+    waiter
+  );
+  await store.updateOrderStatus(ord.id, 'preparing', waiter);
+  await store.updateOrderStatus(ord.id, 'ready', waiter);
+  await store.updateOrderStatus(ord.id, 'served', waiter);
+  await store.lockTableForCheckout(table05.id, admin);
+
+  await assert.rejects(() =>
+    store.editOrderItem(
+      ord.id,
+      teaItem.id,
+      { isCancelled: true, reason: 'Should fail after lock' },
+      waiter
+    )
+  );
+});
+
+test('admin can manually create udharo with name and phone number, waiter cannot, and it settles cleanly', async () => {
+  const store = new ChiyaGodamStore(null);
+
+  await assert.rejects(() =>
+    store.createManualCredit({
+      customerName: 'Ram Bahadur',
+      customerPhone: '9801234567',
+      amountPaisa: 25000,
+      notes: '2 milk tea',
+      idempotencyKey: 'waiter-manual-deny',
+      actor: waiter,
+    })
+  );
+
+  const created = await store.createManualCredit({
+    customerName: 'Ram Bahadur',
+    customerPhone: '9801234567',
+    amountPaisa: 25000,
+    dueDate: addDaysToDateKey(store.getBusinessDate(), 5),
+    notes: '2 milk tea, 1 samosa',
+    idempotencyKey: 'admin-manual-crd-1',
+    actor: admin,
+  });
+  assert.equal(created.customerRef, 'Ram Bahadur');
+  assert.equal(created.customerPhone, '9801234567');
+  assert.equal(created.amountPaisa, 25000);
+  assert.equal(created.tableName, 'Manual Entry');
+  assert.equal(created.status, 'outstanding');
+
+  // Idempotent retry returns same credit
+  const retry = await store.createManualCredit({
+    customerName: 'Ram Bahadur',
+    customerPhone: '9801234567',
+    amountPaisa: 25000,
+    idempotencyKey: 'admin-manual-crd-1',
+    actor: admin,
+  });
+  assert.equal(retry.id, created.id);
+
+  // Settle manually created credit once
+  const settled = await store.settleCredit({
+    creditId: created.id,
+    method: 'cash',
+    isSimulated: true,
+    idempotencyKey: 'settle-manual-1',
+    actor: admin,
+  });
+  assert.equal(settled.credit.status, 'paid');
+  assert.equal(settled.payment.amountDuePaisa, 25000);
+});
+
+

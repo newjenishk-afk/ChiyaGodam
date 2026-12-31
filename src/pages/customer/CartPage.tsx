@@ -13,6 +13,7 @@ export const CartPage: React.FC = () => {
   const {
     language,
     guestBinding,
+    openQrScanner,
     cart,
     updateCartQty,
     removeCartItem,
@@ -136,11 +137,21 @@ export const CartPage: React.FC = () => {
         ) : (
           <div className="space-y-4">
             {!hasValidTable && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-start gap-3">
-                <QrCode className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-                <p className="text-sm text-amber-900">
-                  {t(language, UI_COPY.scanPromptTitle.en, UI_COPY.scanPromptTitle.ne)}
-                </p>
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <QrCode className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+                  <p className="text-sm text-amber-900">
+                    {t(language, UI_COPY.scanPromptTitle.en, UI_COPY.scanPromptTitle.ne)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={openQrScanner}
+                  className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#174A3A] px-3.5 text-xs font-semibold text-white hover:bg-[#10382C]"
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                  {t(language, 'Scan for Table', 'QR स्क्यान')}
+                </button>
               </div>
             )}
 

@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Search, QrCode, AlertTriangle, Plus, ReceiptText } from 'lucide-react';
 import { CustomerShell } from '../../components/CustomerShell';
@@ -15,10 +15,13 @@ import type { Product, SelectedOptionSnapshot } from '../../types/domain';
 
 export const MenuPage: React.FC = () => {
   const { tableToken } = useParams<{ tableToken?: string }>();
+  const navigate = useNavigate();
   const {
     language,
     guestBinding,
     setGuestBinding,
+    cartTableId,
+    openQrScanner,
     addToCart,
     replaceCartWithTable,
     toast,
@@ -36,17 +39,34 @@ export const MenuPage: React.FC = () => {
     newTableId: string;
   } | null>(null);
   const [tableError, setTableError] = useState<string | null>(null);
+  const detachedTokenRef = useRef<string | null>(null);
 
-  // When visiting /t/:tableToken, validate token strictly against the server
+  useEffect(() => {
+    if (!tableToken) {
+      detachedTokenRef.current = null;
+    }
+  }, [tableToken]);
+
+  const isExistingBindingForRoute = Boolean(
+    tableToken && guestBinding && guestBinding.tableToken === tableToken && guestBinding.guestSessionId
+  );
+  const isDetachedRoute = Boolean(tableToken && detachedTokenRef.current === tableToken);
+
+  // When visiting /t/:tableToken:
+  // - If this phone is NOT yet bound to this token, open a fresh guest session (QR scan).
+  // - If already bound, poll with getGuestSnapshot so a revoked session (bill paid / udharo / QR rotated)
+  //   is detected and REMOVED immediately instead of silently re-creating a new session!
   const guestQuery = useQuery({
-    queryKey: ['guest-snapshot', tableToken || 'public', guestBinding?.tableToken === tableToken ? guestBinding?.guestSessionId : null],
+    queryKey: ['guest-snapshot', tableToken || 'public', isExistingBindingForRoute ? guestBinding?.guestSessionId : null],
+    enabled: !isDetachedRoute,
     queryFn: async () => {
       if (tableToken) {
-        const existingId =
-          guestBinding && guestBinding.tableToken === tableToken
-            ? guestBinding.guestSessionId
-            : null;
-        const snap = await dataService.openGuestTable(tableToken, existingId);
+        if (isExistingBindingForRoute && guestBinding) {
+          const snap = await dataService.getGuestSnapshot(guestBinding.guestSessionId, tableToken);
+          markSynced(snap.syncedAt);
+          return snap;
+        }
+        const snap = await dataService.openGuestTable(tableToken, null);
         markSynced(snap.syncedAt);
         return snap;
       }
@@ -55,7 +75,7 @@ export const MenuPage: React.FC = () => {
       return snap;
     },
     retry: false,
-    refetchInterval: tableToken ? 3500 : false,
+    refetchInterval: tableToken && !isDetachedRoute ? 3500 : false,
   });
 
   useEffect(() => {
@@ -63,8 +83,32 @@ export const MenuPage: React.FC = () => {
       setTableError(null);
       return;
     }
+    if (detachedTokenRef.current === tableToken) {
+      return;
+    }
     if (guestQuery.error) {
-      setTableError(guestQuery.error instanceof Error ? guestQuery.error.message : 'Invalid QR code.');
+      const message = guestQuery.error instanceof Error ? guestQuery.error.message : 'Invalid QR code.';
+      if (isExistingBindingForRoute) {
+        // Bill paid / visit closed / QR rotated -> detach table cleanly ONCE and prevent re-opening
+        detachedTokenRef.current = tableToken;
+        if (cartTableId === guestBinding?.tableId) {
+          replaceCartWithTable(null, true);
+        }
+        setGuestBinding(null);
+        setTableError(null);
+        toast({
+          tone: 'info',
+          title: t(language, 'Your table session has ended', 'तपाईंको टेबल सत्र समाप्त भयो'),
+          description: t(
+            language,
+            'Thank you for visiting! Scan a table QR code to order again.',
+            'धन्यवाद! फेरि अर्डर गर्न टेबलको QR स्क्यान गर्नुहोस्।'
+          ),
+        });
+        navigate('/', { replace: true });
+        return;
+      }
+      setTableError(message);
       // Never accidentally retain a previous table session on invalid QR!
       setGuestBinding(null);
       return;
@@ -82,7 +126,7 @@ export const MenuPage: React.FC = () => {
         guestRef: snap.guestSession.guestRef,
       });
     }
-  }, [tableToken, guestQuery.data, guestQuery.error, setGuestBinding]);
+  }, [tableToken, guestQuery.data, guestQuery.error, isExistingBindingForRoute, guestBinding?.tableId, cartTableId, setGuestBinding, replaceCartWithTable, navigate, toast, language]);
 
   const snap = guestQuery.data;
   const hasValidTable = Boolean(tableToken && !tableError && snap?.table && snap?.guestSession);
@@ -210,12 +254,22 @@ export const MenuPage: React.FC = () => {
                   </button>
                 </>
               ) : (
-                <a
-                  href="#menu-grid"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#D6A65D] px-5 py-2.5 text-sm font-semibold text-[#10382C] hover:bg-[#c8964a] transition-colors"
-                >
-                  {t(language, 'Explore menu', 'मेनु हेर्नुहोस्')}
-                </a>
+                <>
+                  <button
+                    type="button"
+                    onClick={openQrScanner}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D6A65D] px-5 py-2.5 text-sm font-semibold text-[#10382C] hover:bg-[#c8964a] transition-colors"
+                  >
+                    <QrCode className="h-4 w-4" />
+                    {t(language, 'Scan for Table', 'टेबल QR स्क्यान')}
+                  </button>
+                  <a
+                    href="#menu-grid"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/10 transition-colors"
+                  >
+                    {t(language, 'Explore menu', 'मेनु हेर्नुहोस्')}
+                  </a>
+                </>
               )}
             </div>
           </div>
@@ -233,28 +287,48 @@ export const MenuPage: React.FC = () => {
 
         {/* Invalid QR Error OR Scan Guidance Banner (NEVER shows a table picker!) */}
         {tableError ? (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 flex items-start gap-3">
-            <AlertTriangle className="h-5 w-5 text-red-700 shrink-0 mt-0.5" />
-            <div>
-              <h2 className="text-sm font-semibold text-red-900">
-                {t(language, 'Unable to open table session', 'टेबल सत्र खोल्न सकिएन')}
-              </h2>
-              <p className="mt-1 text-sm text-red-800">{tableError}</p>
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-red-700 shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-sm font-semibold text-red-900">
+                  {t(language, 'Unable to open table session', 'टेबल सत्र खोल्न सकिएन')}
+                </h2>
+                <p className="mt-1 text-sm text-red-800">{tableError}</p>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={openQrScanner}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-[#174A3A] px-4 text-xs font-semibold text-white hover:bg-[#10382C]"
+            >
+              <QrCode className="h-4 w-4" />
+              {t(language, 'Scan for Table', 'QR स्क्यान')}
+            </button>
           </div>
         ) : !hasValidTable && !guestQuery.isLoading ? (
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 flex items-start gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#174A3A]/10 text-[#174A3A]">
-              <QrCode className="h-5 w-5" />
+          <div className="rounded-2xl border border-stone-200 bg-white p-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#174A3A]/10 text-[#174A3A]">
+                <QrCode className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-[#202824]">
+                  {t(language, UI_COPY.scanPromptTitle.en, UI_COPY.scanPromptTitle.ne)}
+                </h2>
+                <p className="mt-1 text-sm text-stone-600 leading-relaxed">
+                  {t(language, UI_COPY.scanPromptBody.en, UI_COPY.scanPromptBody.ne)}
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-[#202824]">
-                {t(language, UI_COPY.scanPromptTitle.en, UI_COPY.scanPromptTitle.ne)}
-              </h2>
-              <p className="mt-1 text-sm text-stone-600 leading-relaxed">
-                {t(language, UI_COPY.scanPromptBody.en, UI_COPY.scanPromptBody.ne)}
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={openQrScanner}
+              className="min-h-[42px] inline-flex items-center gap-2 rounded-xl bg-[#174A3A] px-4 text-sm font-semibold text-white hover:bg-[#10382C] shrink-0"
+            >
+              <QrCode className="h-4 w-4" />
+              {t(language, 'Scan for Table', 'टेबल QR स्क्यान')}
+            </button>
           </div>
         ) : orderingPaused ? (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 flex items-start gap-3">

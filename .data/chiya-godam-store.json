@@ -1,13 +1,13 @@
 {
   "version": 1,
   "counters": {
-    "order": 0,
+    "order": 1,
     "request": 0,
-    "bill": 0,
+    "bill": 1,
     "receipt": 0,
-    "credit": 0,
-    "visit": 0,
-    "guestRef": 101
+    "credit": 1,
+    "visit": 1,
+    "guestRef": 100
   },
   "shop": {
     "shopName": "Chiya Godam",
@@ -33,7 +33,7 @@
     "shopOpen": true,
     "onlineOrderingEnabled": true,
     "demoClockOffsetDays": 0,
-    "updatedAt": "2026-12-31T06:18:47.659Z"
+    "updatedAt": "2026-12-31T10:33:40.511Z"
   },
   "categories": [
     {
@@ -43,8 +43,8 @@
       "sortOrder": 1,
       "isActive": true,
       "isArchived": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "cat-special",
@@ -53,8 +53,8 @@
       "sortOrder": 2,
       "isActive": true,
       "isArchived": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "cat-coffee",
@@ -63,8 +63,8 @@
       "sortOrder": 3,
       "isActive": true,
       "isArchived": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "cat-cold",
@@ -73,8 +73,8 @@
       "sortOrder": 4,
       "isActive": true,
       "isArchived": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "cat-snacks",
@@ -83,8 +83,8 @@
       "sortOrder": 5,
       "isActive": true,
       "isArchived": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "cat-breakfast",
@@ -93,8 +93,8 @@
       "sortOrder": 6,
       "isActive": true,
       "isArchived": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     }
   ],
   "products": [
@@ -114,8 +114,8 @@
       "sortOrder": 1,
       "supportsTeaOptions": true,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-black-tea",
@@ -133,8 +133,8 @@
       "sortOrder": 2,
       "supportsTeaOptions": true,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-masala-tea",
@@ -152,8 +152,8 @@
       "sortOrder": 3,
       "supportsTeaOptions": true,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-lemon-tea",
@@ -171,8 +171,8 @@
       "sortOrder": 4,
       "supportsTeaOptions": false,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-ginger-tea",
@@ -190,8 +190,8 @@
       "sortOrder": 5,
       "supportsTeaOptions": true,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-matka-tea",
@@ -209,8 +209,8 @@
       "sortOrder": 6,
       "supportsTeaOptions": true,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-black-coffee",
@@ -228,8 +228,8 @@
       "sortOrder": 7,
       "supportsTeaOptions": false,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-milk-coffee",
@@ -247,8 +247,8 @@
       "sortOrder": 8,
       "supportsTeaOptions": false,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-cold-coffee",
@@ -266,8 +266,8 @@
       "sortOrder": 9,
       "supportsTeaOptions": false,
       "supportsSugarOptions": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-mineral-water",
@@ -285,8 +285,8 @@
       "sortOrder": 10,
       "supportsTeaOptions": false,
       "supportsSugarOptions": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-samosa-plate",
@@ -304,8 +304,8 @@
       "sortOrder": 11,
       "supportsTeaOptions": false,
       "supportsSugarOptions": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-cookies",
@@ -323,8 +323,8 @@
       "sortOrder": 12,
       "supportsTeaOptions": false,
       "supportsSugarOptions": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-bun-maska",
@@ -342,8 +342,8 @@
       "sortOrder": 13,
       "supportsTeaOptions": false,
       "supportsSugarOptions": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "prod-sel-roti",
@@ -361,8 +361,8 @@
       "sortOrder": 14,
       "supportsTeaOptions": false,
       "supportsSugarOptions": false,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     }
   ],
   "tables": [
@@ -375,9 +375,9 @@
       "lifecycleStatus": "active",
       "qrToken": "cg-t01-k9m4p2x7q8",
       "qrTokenVersion": 1,
-      "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "activeSessionId": "visit-0a6776ed-8381-434f-b025-9c24b34fd840",
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:40:11.660Z"
     },
     {
       "id": "table-02",
@@ -389,8 +389,8 @@
       "qrToken": "cg-t02-w5n8r3v6b4",
       "qrTokenVersion": 1,
       "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "table-03",
@@ -402,8 +402,8 @@
       "qrToken": "cg-t03-h2j7c9z4m6",
       "qrTokenVersion": 1,
       "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "table-04",
@@ -415,8 +415,8 @@
       "qrToken": "cg-t04-d6f3s8k5p2",
       "qrTokenVersion": 1,
       "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "table-05",
@@ -428,8 +428,8 @@
       "qrToken": "cg-t05-q4x9v2n7t8",
       "qrTokenVersion": 1,
       "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "table-06",
@@ -441,8 +441,8 @@
       "qrToken": "cg-t06-b8r5m3j6y4",
       "qrTokenVersion": 1,
       "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "table-07",
@@ -454,31 +454,350 @@
       "qrToken": "cg-t07-z3c7w9f2h5",
       "qrTokenVersion": 1,
       "activeSessionId": null,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     }
   ],
-  "sessions": [],
-  "guestSessions": [
+  "sessions": [
     {
-      "id": "guest-1f463ad6-e419-4d0d-ba70-2730664268bd",
+      "id": "visit-0a6776ed-8381-434f-b025-9c24b34fd840",
       "tableId": "table-01",
       "tableName": "Table 01",
-      "tableToken": "cg-t01-k9m4p2x7q8",
-      "visitGeneration": 1,
-      "guestRef": "Guest 201",
-      "createdAt": "2026-12-31T06:18:47.792Z",
-      "expiresAt": "2026-12-31T12:18:47.792Z",
-      "revokedAt": null
+      "visitNumber": 1,
+      "generation": 1,
+      "status": "open",
+      "openedAt": "2026-12-31T10:40:11.660Z",
+      "lockedAt": null,
+      "lockedById": null,
+      "lockedByName": null,
+      "closedAt": null,
+      "closedReason": null,
+      "discountType": "none",
+      "discountValue": 0,
+      "createdAt": "2026-12-31T10:40:11.660Z",
+      "updatedAt": "2026-12-31T10:40:11.660Z"
     }
   ],
-  "orders": [],
+  "guestSessions": [],
+  "orders": [
+    {
+      "id": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "orderNumber": "CG-0001",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "sessionId": "visit-0a6776ed-8381-434f-b025-9c24b34fd840",
+      "guestSessionId": null,
+      "guestRef": null,
+      "source": "waiter",
+      "createdByStaffId": "staff-waiter-1",
+      "createdByStaffName": "Sita Gurung",
+      "status": "accepted",
+      "items": [
+        {
+          "id": "oi-e612bef2-05e9-40eb-892c-6b5410b0e063",
+          "orderId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+          "productId": "prod-milk-tea",
+          "productName": "Milk Tea",
+          "productNameNe": "दूध चिया",
+          "unitPricePaisa": 3000,
+          "quantity": 1,
+          "options": [
+            {
+              "groupId": "sugar",
+              "optionId": "sugar_normal",
+              "label": "Normal sugar",
+              "labelNe": "सामान्य चिनी",
+              "priceDeltaPaisa": 0
+            }
+          ],
+          "optionsTotalPaisa": 0,
+          "lineTotalPaisa": 3000,
+          "notes": "",
+          "isCancelled": false
+        },
+        {
+          "id": "oi-82af4bea-605d-4ee2-bbd4-e8b280a8831d",
+          "orderId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+          "productId": "prod-samosa-plate",
+          "productName": "Samosa Plate",
+          "productNameNe": "समोसा प्लेट",
+          "unitPricePaisa": 5000,
+          "quantity": 1,
+          "options": [],
+          "optionsTotalPaisa": 0,
+          "lineTotalPaisa": 5000,
+          "notes": "",
+          "isCancelled": true,
+          "cancelledReason": "Returned / removed by waiter"
+        }
+      ],
+      "subtotalPaisa": 3000,
+      "notes": "",
+      "idempotencyKey": "waiter-1798713611627-36ruj4s",
+      "statusHistory": [
+        {
+          "status": "accepted",
+          "at": "2026-12-31T10:40:11.661Z",
+          "byName": "Sita Gurung"
+        }
+      ],
+      "createdAt": "2026-12-31T10:40:11.661Z",
+      "updatedAt": "2026-12-31T10:41:58.515Z"
+    }
+  ],
   "waiterRequests": [],
-  "bills": [],
+  "bills": [
+    {
+      "id": "bill-b1cbf87e-a19a-4ec0-9e99-02928fec3ab7",
+      "billNumber": "INV-0001",
+      "sessionId": "",
+      "tableId": "",
+      "tableName": "Manual Entry",
+      "items": [
+        {
+          "id": "bi-c54df08e-67a1-4b27-a098-5465b77a3a8c",
+          "productId": "manual-udharo",
+          "productName": "2 milk tea, 1 samosa",
+          "productNameNe": "2 milk tea, 1 samosa",
+          "unitPricePaisa": 25000,
+          "quantity": 1,
+          "optionsLabel": "",
+          "lineTotalPaisa": 25000
+        }
+      ],
+      "subtotalPaisa": 25000,
+      "discountType": "none",
+      "discountValue": 0,
+      "discountPaisa": 0,
+      "serviceEnabled": false,
+      "serviceRateBps": 0,
+      "servicePaisa": 0,
+      "taxEnabled": false,
+      "vatRateBps": 0,
+      "vatPaisa": 0,
+      "grandTotalPaisa": 25000,
+      "status": "credit",
+      "issuedById": "staff-admin-1",
+      "issuedByName": "Bikash Shrestha",
+      "businessDate": "2026-12-31",
+      "createdAt": "2026-12-31T10:47:36.477Z",
+      "updatedAt": "2026-12-31T10:47:36.477Z"
+    }
+  ],
   "payments": [],
-  "credits": [],
-  "notifications": [],
+  "credits": [
+    {
+      "id": "crd-3c82bcf9-bddf-4404-918a-35dbaa2d9670",
+      "creditNumber": "CRD-0001",
+      "billId": "bill-b1cbf87e-a19a-4ec0-9e99-02928fec3ab7",
+      "billNumber": "INV-0001",
+      "tableId": "",
+      "tableName": "Manual Entry",
+      "customerRef": "Ram Bahadur",
+      "customerPhone": "9801234567",
+      "notes": "2 milk tea, 1 samosa",
+      "amountPaisa": 25000,
+      "paidUpfrontPaisa": 0,
+      "upfrontPaymentId": null,
+      "status": "outstanding",
+      "issueDate": "2026-12-31",
+      "dueDate": null,
+      "issuedById": "staff-admin-1",
+      "issuedByName": "Bikash Shrestha",
+      "billSnapshot": {
+        "id": "bill-b1cbf87e-a19a-4ec0-9e99-02928fec3ab7",
+        "billNumber": "INV-0001",
+        "sessionId": "",
+        "tableId": "",
+        "tableName": "Manual Entry",
+        "items": [
+          {
+            "id": "bi-c54df08e-67a1-4b27-a098-5465b77a3a8c",
+            "productId": "manual-udharo",
+            "productName": "2 milk tea, 1 samosa",
+            "productNameNe": "2 milk tea, 1 samosa",
+            "unitPricePaisa": 25000,
+            "quantity": 1,
+            "optionsLabel": "",
+            "lineTotalPaisa": 25000
+          }
+        ],
+        "subtotalPaisa": 25000,
+        "discountType": "none",
+        "discountValue": 0,
+        "discountPaisa": 0,
+        "serviceEnabled": false,
+        "serviceRateBps": 0,
+        "servicePaisa": 0,
+        "taxEnabled": false,
+        "vatRateBps": 0,
+        "vatPaisa": 0,
+        "grandTotalPaisa": 25000,
+        "status": "credit",
+        "issuedById": "staff-admin-1",
+        "issuedByName": "Bikash Shrestha",
+        "businessDate": "2026-12-31",
+        "createdAt": "2026-12-31T10:47:36.477Z",
+        "updatedAt": "2026-12-31T10:47:36.477Z"
+      },
+      "settledAt": null,
+      "settledBusinessDate": null,
+      "settledById": null,
+      "settledByName": null,
+      "settledMethod": null,
+      "settledPaymentId": null,
+      "settledReceiptNumber": null,
+      "createdAt": "2026-12-31T10:47:36.477Z",
+      "updatedAt": "2026-12-31T10:47:36.477Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "ntf-4d1e996e-ec48-4973-bc38-86aa9bcb95a1",
+      "type": "credit_issued",
+      "title": "Manual udharo · CRD-0001",
+      "titleNe": "म्यानुअल उधारो · CRD-0001",
+      "message": "Ram Bahadur (9801234567) owes Rs. 250.",
+      "messageNe": "Ram Bahadur को उधारो रु 250।",
+      "tableId": null,
+      "tableName": "Manual Entry",
+      "refId": "crd-3c82bcf9-bddf-4404-918a-35dbaa2d9670",
+      "isRead": false,
+      "createdAt": "2026-12-31T10:47:36.477Z"
+    },
+    {
+      "id": "ntf-1ea7e10a-9244-458b-8648-1cefb2cf429c",
+      "type": "order_updated",
+      "title": "CG-0001 edited",
+      "titleNe": "CG-0001 संशोधन गरियो",
+      "message": "Sita Gurung updated items on Table 01.",
+      "messageNe": "Sita Gurung ले Table 01 अर्डर संशोधन गर्नुभयो।",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "refId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "isRead": false,
+      "createdAt": "2026-12-31T10:41:58.515Z"
+    },
+    {
+      "id": "ntf-a430a19b-1a4c-4bb6-bf47-cb4175b4f441",
+      "type": "order_updated",
+      "title": "CG-0001 edited",
+      "titleNe": "CG-0001 संशोधन गरियो",
+      "message": "Sita Gurung updated items on Table 01.",
+      "messageNe": "Sita Gurung ले Table 01 अर्डर संशोधन गर्नुभयो।",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "refId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "isRead": false,
+      "createdAt": "2026-12-31T10:40:42.074Z"
+    },
+    {
+      "id": "ntf-d0848f5f-5b77-48cd-8728-554be4c4ad93",
+      "type": "order_updated",
+      "title": "CG-0001 edited",
+      "titleNe": "CG-0001 संशोधन गरियो",
+      "message": "Sita Gurung updated items on Table 01.",
+      "messageNe": "Sita Gurung ले Table 01 अर्डर संशोधन गर्नुभयो।",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "refId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "isRead": false,
+      "createdAt": "2026-12-31T10:40:28.059Z"
+    },
+    {
+      "id": "ntf-d3188a9a-2347-4648-bab2-c1768c729926",
+      "type": "order_updated",
+      "title": "CG-0001 edited",
+      "titleNe": "CG-0001 संशोधन गरियो",
+      "message": "Sita Gurung updated items on Table 01.",
+      "messageNe": "Sita Gurung ले Table 01 अर्डर संशोधन गर्नुभयो।",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "refId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "isRead": false,
+      "createdAt": "2026-12-31T10:40:25.792Z"
+    },
+    {
+      "id": "ntf-c76a177b-15b9-48f6-9004-f9b94f45dcf7",
+      "type": "new_order",
+      "title": "New order CG-0001",
+      "titleNe": "नयाँ अर्डर CG-0001",
+      "message": "Table 01 · 3 items · Rs. 110",
+      "messageNe": "टेबल ०१ · 3 परिकार · रु 110",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "refId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "isRead": false,
+      "createdAt": "2026-12-31T10:40:11.661Z"
+    }
+  ],
   "activityLogs": [
+    {
+      "id": "log-5491e70c-4ab9-4094-8244-379826d55e05",
+      "actorId": "staff-admin-1",
+      "actorName": "Bikash Shrestha",
+      "actorRole": "admin",
+      "action": "manual_credit_created",
+      "entityType": "credit",
+      "entityId": "crd-3c82bcf9-bddf-4404-918a-35dbaa2d9670",
+      "summary": "CRD-0001 created manually for Ram Bahadur (9801234567) · Rs. 250",
+      "createdAt": "2026-12-31T10:47:36.478Z"
+    },
+    {
+      "id": "log-d3afcc97-bb7a-451e-b495-4b0299c8a7a8",
+      "actorId": "staff-waiter-1",
+      "actorName": "Sita Gurung",
+      "actorRole": "waiter",
+      "action": "order_edited",
+      "entityType": "order",
+      "entityId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "summary": "CG-0001 item Samosa Plate updated",
+      "createdAt": "2026-12-31T10:41:58.515Z"
+    },
+    {
+      "id": "log-6bdb7524-5f76-4bc3-8dbf-cd36268a6d17",
+      "actorId": "staff-waiter-1",
+      "actorName": "Sita Gurung",
+      "actorRole": "waiter",
+      "action": "order_edited",
+      "entityType": "order",
+      "entityId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "summary": "CG-0001 item Samosa Plate updated",
+      "createdAt": "2026-12-31T10:40:42.074Z"
+    },
+    {
+      "id": "log-3db8b1aa-62ea-4061-b3d4-a9dcf2a21c71",
+      "actorId": "staff-waiter-1",
+      "actorName": "Sita Gurung",
+      "actorRole": "waiter",
+      "action": "order_edited",
+      "entityType": "order",
+      "entityId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "summary": "CG-0001 item Samosa Plate updated",
+      "createdAt": "2026-12-31T10:40:28.059Z"
+    },
+    {
+      "id": "log-ff00529d-7841-4c30-99e2-c4c8d16563ed",
+      "actorId": "staff-waiter-1",
+      "actorName": "Sita Gurung",
+      "actorRole": "waiter",
+      "action": "order_edited",
+      "entityType": "order",
+      "entityId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "summary": "CG-0001 item Milk Tea updated",
+      "createdAt": "2026-12-31T10:40:25.792Z"
+    },
+    {
+      "id": "log-8469c059-e19f-453c-bda9-968cfbab7931",
+      "actorId": "staff-waiter-1",
+      "actorName": "Sita Gurung",
+      "actorRole": "waiter",
+      "action": "order_created",
+      "entityType": "order",
+      "entityId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "summary": "CG-0001 placed on Table 01 via waiter (Rs. 110)",
+      "createdAt": "2026-12-31T10:40:11.664Z"
+    },
     {
       "id": "log-init",
       "actorId": "system",
@@ -488,7 +807,7 @@
       "entityType": "shop",
       "entityId": "chiya-godam",
       "summary": "Initialized Chiya Godam with Tables 01–07 and 14 menu items.",
-      "createdAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z"
     }
   ],
   "staffProfiles": [
@@ -499,8 +818,8 @@
       "role": "admin",
       "isActive": true,
       "isDemoSample": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     },
     {
       "id": "staff-waiter-1",
@@ -509,9 +828,137 @@
       "role": "waiter",
       "isActive": true,
       "isDemoSample": true,
-      "createdAt": "2026-12-31T06:18:47.659Z",
-      "updatedAt": "2026-12-31T06:18:47.659Z"
+      "createdAt": "2026-12-31T10:33:40.511Z",
+      "updatedAt": "2026-12-31T10:33:40.511Z"
     }
   ],
-  "idempotencyRecords": {}
+  "idempotencyRecords": {
+    "order:waiter-1798713611627-36ruj4s": {
+      "id": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+      "orderNumber": "CG-0001",
+      "tableId": "table-01",
+      "tableName": "Table 01",
+      "sessionId": "visit-0a6776ed-8381-434f-b025-9c24b34fd840",
+      "guestSessionId": null,
+      "guestRef": null,
+      "source": "waiter",
+      "createdByStaffId": "staff-waiter-1",
+      "createdByStaffName": "Sita Gurung",
+      "status": "accepted",
+      "items": [
+        {
+          "id": "oi-e612bef2-05e9-40eb-892c-6b5410b0e063",
+          "orderId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+          "productId": "prod-milk-tea",
+          "productName": "Milk Tea",
+          "productNameNe": "दूध चिया",
+          "unitPricePaisa": 3000,
+          "quantity": 1,
+          "options": [
+            {
+              "groupId": "sugar",
+              "optionId": "sugar_normal",
+              "label": "Normal sugar",
+              "labelNe": "सामान्य चिनी",
+              "priceDeltaPaisa": 0
+            }
+          ],
+          "optionsTotalPaisa": 0,
+          "lineTotalPaisa": 3000,
+          "notes": "",
+          "isCancelled": false
+        },
+        {
+          "id": "oi-82af4bea-605d-4ee2-bbd4-e8b280a8831d",
+          "orderId": "ord-6e021546-65c1-42ef-bcb4-a55aa1e532a6",
+          "productId": "prod-samosa-plate",
+          "productName": "Samosa Plate",
+          "productNameNe": "समोसा प्लेट",
+          "unitPricePaisa": 5000,
+          "quantity": 1,
+          "options": [],
+          "optionsTotalPaisa": 0,
+          "lineTotalPaisa": 5000,
+          "notes": "",
+          "isCancelled": false
+        }
+      ],
+      "subtotalPaisa": 8000,
+      "notes": "",
+      "idempotencyKey": "waiter-1798713611627-36ruj4s",
+      "statusHistory": [
+        {
+          "status": "accepted",
+          "at": "2026-12-31T10:40:11.661Z",
+          "byName": "Sita Gurung"
+        }
+      ],
+      "createdAt": "2026-12-31T10:40:11.661Z",
+      "updatedAt": "2026-12-31T10:40:42.074Z"
+    },
+    "manual-credit:mcrd-1798714056460-ygk5m": {
+      "id": "crd-3c82bcf9-bddf-4404-918a-35dbaa2d9670",
+      "creditNumber": "CRD-0001",
+      "billId": "bill-b1cbf87e-a19a-4ec0-9e99-02928fec3ab7",
+      "billNumber": "INV-0001",
+      "tableId": "",
+      "tableName": "Manual Entry",
+      "customerRef": "Ram Bahadur",
+      "customerPhone": "9801234567",
+      "notes": "2 milk tea, 1 samosa",
+      "amountPaisa": 25000,
+      "paidUpfrontPaisa": 0,
+      "upfrontPaymentId": null,
+      "status": "outstanding",
+      "issueDate": "2026-12-31",
+      "dueDate": null,
+      "issuedById": "staff-admin-1",
+      "issuedByName": "Bikash Shrestha",
+      "billSnapshot": {
+        "id": "bill-b1cbf87e-a19a-4ec0-9e99-02928fec3ab7",
+        "billNumber": "INV-0001",
+        "sessionId": "",
+        "tableId": "",
+        "tableName": "Manual Entry",
+        "items": [
+          {
+            "id": "bi-c54df08e-67a1-4b27-a098-5465b77a3a8c",
+            "productId": "manual-udharo",
+            "productName": "2 milk tea, 1 samosa",
+            "productNameNe": "2 milk tea, 1 samosa",
+            "unitPricePaisa": 25000,
+            "quantity": 1,
+            "optionsLabel": "",
+            "lineTotalPaisa": 25000
+          }
+        ],
+        "subtotalPaisa": 25000,
+        "discountType": "none",
+        "discountValue": 0,
+        "discountPaisa": 0,
+        "serviceEnabled": false,
+        "serviceRateBps": 0,
+        "servicePaisa": 0,
+        "taxEnabled": false,
+        "vatRateBps": 0,
+        "vatPaisa": 0,
+        "grandTotalPaisa": 25000,
+        "status": "credit",
+        "issuedById": "staff-admin-1",
+        "issuedByName": "Bikash Shrestha",
+        "businessDate": "2026-12-31",
+        "createdAt": "2026-12-31T10:47:36.477Z",
+        "updatedAt": "2026-12-31T10:47:36.477Z"
+      },
+      "settledAt": null,
+      "settledBusinessDate": null,
+      "settledById": null,
+      "settledByName": null,
+      "settledMethod": null,
+      "settledPaymentId": null,
+      "settledReceiptNumber": null,
+      "createdAt": "2026-12-31T10:47:36.477Z",
+      "updatedAt": "2026-12-31T10:47:36.477Z"
+    }
+  }
 }

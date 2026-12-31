@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Lock, Unlock, Printer, BookOpenCheck, CheckCircle2, Search, Clock } from 'lucide-react';
+import { Lock, Unlock, Printer, BookOpenCheck, CheckCircle2, Search, Clock, Plus, Phone, X } from 'lucide-react';
 import { StaffShell } from '../../components/StaffShell';
 import { ReceiptModal } from '../../components/ReceiptModal';
 import { useAdminCounts } from './AdminDashboardAndPos';
@@ -786,6 +786,16 @@ export const AdminCreditsPage: React.FC = () => {
   const [receiptState, setReceiptState] = useState<{ bill: Bill; credit: CustomerCredit; payment?: Payment | null } | null>(null);
   const settleKeyRef = useRef<string | null>(null);
 
+  // Manual credit creation modal state
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [manualName, setManualName] = useState('');
+  const [manualPhone, setManualPhone] = useState('');
+  const [manualAmount, setManualAmount] = useState('');
+  const [manualDueDate, setManualDueDate] = useState('');
+  const [manualNotes, setManualNotes] = useState('');
+  const [creatingManual, setCreatingManual] = useState(false);
+  const manualKeyRef = useRef<string | null>(null);
+
   const today = snap?.businessDate || '2026-12-30';
   const allCredits = snap?.credits || [];
   const outstanding = allCredits.filter((c) => c.status === 'outstanding');
@@ -799,10 +809,58 @@ export const AdminCreditsPage: React.FC = () => {
       if (!q) return true;
       return (
         c.customerRef.toLowerCase().includes(q) ||
+        (c.customerPhone || '').toLowerCase().includes(q) ||
+        (c.notes || '').toLowerCase().includes(q) ||
         c.tableName.toLowerCase().includes(q) ||
         c.creditNumber.toLowerCase().includes(q)
       );
     });
+
+  const handleCreateManual = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (creatingManual) return;
+    let amountPaisa = 0;
+    try {
+      amountPaisa = rupeesToPaisa(manualAmount);
+    } catch {
+      toast({ tone: 'error', title: t(language, 'Enter a valid amount in Rs.', 'सही रकम हाल्नुहोस्।') });
+      return;
+    }
+    if (amountPaisa <= 0) {
+      toast({ tone: 'error', title: t(language, 'Enter an amount greater than Rs. 0.', 'रु ० भन्दा बढी रकम हाल्नुहोस्।') });
+      return;
+    }
+    setCreatingManual(true);
+    if (!manualKeyRef.current) manualKeyRef.current = `mcrd-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    try {
+      const created = await dataService.createManualCredit({
+        customerName: manualName.trim(),
+        customerPhone: manualPhone.trim() || null,
+        amountPaisa,
+        dueDate: manualDueDate.trim() || null,
+        notes: manualNotes.trim(),
+        idempotencyKey: manualKeyRef.current,
+      });
+      manualKeyRef.current = null;
+      setShowCreateModal(false);
+      setManualName('');
+      setManualPhone('');
+      setManualAmount('');
+      setManualDueDate('');
+      setManualNotes('');
+      setTab('outstanding');
+      triggerSyncNow();
+      toast({
+        tone: 'success',
+        title: t(language, `Udharo created · ${created.creditNumber}`, `उधारो बन्यो · ${created.creditNumber}`),
+        description: `${created.customerRef} · ${formatNPR(created.amountPaisa)}`,
+      });
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof Error ? err.message : 'Could not create credit.' });
+    } finally {
+      setCreatingManual(false);
+    }
+  };
 
   const handleSettle = async () => {
     if (!collecting) return;
@@ -867,21 +925,34 @@ export const AdminCreditsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 justify-between">
-          <div className="flex gap-1.5 bg-stone-200/70 p-1 rounded-xl w-fit">
+        <div className="flex flex-col sm:flex-row gap-3 justify-between sm:items-center">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex gap-1.5 bg-stone-200/70 p-1 rounded-xl w-fit">
+              <button
+                type="button"
+                onClick={() => setTab('outstanding')}
+                className={`rounded-lg px-4 py-1.5 text-xs font-semibold ${tab === 'outstanding' ? 'bg-white text-[#174A3A] shadow-sm' : 'text-stone-600'}`}
+              >
+                {t(language, `Outstanding (${outstanding.length})`, `बाँकी (${outstanding.length})`)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('paid')}
+                className={`rounded-lg px-4 py-1.5 text-xs font-semibold ${tab === 'paid' ? 'bg-white text-[#174A3A] shadow-sm' : 'text-stone-600'}`}
+              >
+                {t(language, `Paid (${allCredits.length - outstanding.length})`, `तिरिएको (${allCredits.length - outstanding.length})`)}
+              </button>
+            </div>
             <button
               type="button"
-              onClick={() => setTab('outstanding')}
-              className={`rounded-lg px-4 py-1.5 text-xs font-semibold ${tab === 'outstanding' ? 'bg-white text-[#174A3A] shadow-sm' : 'text-stone-600'}`}
+              onClick={() => {
+                manualKeyRef.current = null;
+                setShowCreateModal(true);
+              }}
+              className="min-h-[38px] inline-flex items-center gap-1.5 rounded-xl bg-[#95603D] px-4 py-1.5 text-xs font-semibold text-white hover:opacity-95"
             >
-              Outstanding ({outstanding.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('paid')}
-              className={`rounded-lg px-4 py-1.5 text-xs font-semibold ${tab === 'paid' ? 'bg-white text-[#174A3A] shadow-sm' : 'text-stone-600'}`}
-            >
-              Paid ({allCredits.length - outstanding.length})
+              <Plus className="h-3.5 w-3.5" />
+              {t(language, 'Create Udharo', 'उधारो बनाउनुहोस्')}
             </button>
           </div>
           <div className="relative w-full sm:w-72">
@@ -890,7 +961,7 @@ export const AdminCreditsPage: React.FC = () => {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search customer, table, credit #..."
+              placeholder={t(language, 'Search name, phone, credit #...', 'नाम, फोन, क्रेडिट # खोज्नुहोस्...')}
               className="w-full min-h-[40px] rounded-xl border border-stone-300 bg-white pl-10 pr-3 text-sm"
             />
           </div>
@@ -911,10 +982,20 @@ export const AdminCreditsPage: React.FC = () => {
                       {crd.customerRef} · <span className="font-mono text-xs text-stone-500">{crd.creditNumber}</span>
                       {isLate && <span className="ml-2 text-xs font-semibold text-red-700">Overdue</span>}
                     </p>
-                    <p className="text-xs text-stone-500 mt-0.5 font-mono">
-                      {crd.tableName} · Issued {crd.issueDate} by {crd.issuedByName}
-                      {crd.dueDate ? ` · Due ${crd.dueDate}` : ''}
+                    <p className="text-xs text-stone-500 mt-0.5 font-mono flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span>{crd.tableName} · Issued {crd.issueDate} by {crd.issuedByName}{crd.dueDate ? ` · Due ${crd.dueDate}` : ''}</span>
+                      {crd.customerPhone && (
+                        <a
+                          href={`tel:${crd.customerPhone}`}
+                          className="inline-flex items-center gap-1 text-[#174A3A] font-semibold hover:underline"
+                        >
+                          <Phone className="h-3 w-3" /> {crd.customerPhone}
+                        </a>
+                      )}
                     </p>
+                    {crd.notes && (
+                      <p className="text-xs text-stone-600 mt-1">{crd.notes}</p>
+                    )}
                     {(crd.paidUpfrontPaisa || 0) > 0 && (
                       <p className="text-xs text-stone-600 mt-0.5 font-mono">
                         Bill {formatNPR(crd.billSnapshot.grandTotalPaisa)} · Paid upfront {formatNPR(crd.paidUpfrontPaisa || 0)}
@@ -1001,6 +1082,124 @@ export const AdminCreditsPage: React.FC = () => {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+          <form onSubmit={handleCreateManual} className="w-full max-w-md rounded-2xl bg-white p-6 space-y-4 shadow-xl">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h3 className="text-lg font-bold text-[#202824]">
+                  {t(language, 'Create Udharo (Credit)', 'नयाँ उधारो बनाउनुहोस्')}
+                </h3>
+                <p className="text-xs text-stone-500 mt-0.5">
+                  {t(language, 'Add a credit entry directly with customer name and phone number.', 'ग्राहकको नाम, फोन नम्बर र रकम हालेर उधारो राख्नुहोस्।')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                aria-label="Close"
+                className="p-1 text-stone-400 hover:text-stone-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="manual-crd-name" className="block text-xs font-semibold text-stone-700 mb-1">
+                  {t(language, 'Customer name *', 'ग्राहकको नाम *')}
+                </label>
+                <input
+                  id="manual-crd-name"
+                  required
+                  minLength={2}
+                  value={manualName}
+                  onChange={(e) => setManualName(e.target.value)}
+                  placeholder={t(language, 'e.g. Ram Bahadur', 'जस्तै: राम बहादुर')}
+                  className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="manual-crd-phone" className="block text-xs font-semibold text-stone-700 mb-1">
+                  {t(language, 'Phone number (optional)', 'फोन नम्बर (ऐच्छिक)')}
+                </label>
+                <input
+                  id="manual-crd-phone"
+                  type="tel"
+                  value={manualPhone}
+                  onChange={(e) => setManualPhone(e.target.value)}
+                  placeholder="98XXXXXXXX"
+                  className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="manual-crd-amount" className="block text-xs font-semibold text-stone-700 mb-1">
+                    {t(language, 'Amount (Rs.) *', 'रकम (रु) *')}
+                  </label>
+                  <input
+                    id="manual-crd-amount"
+                    required
+                    type="number"
+                    min={1}
+                    step="any"
+                    value={manualAmount}
+                    onChange={(e) => setManualAmount(e.target.value)}
+                    placeholder="250"
+                    className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm font-mono font-semibold"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="manual-crd-due" className="block text-xs font-semibold text-stone-700 mb-1">
+                    {t(language, 'Due date (optional)', 'तिर्ने मिति (ऐच्छिक)')}
+                  </label>
+                  <input
+                    id="manual-crd-due"
+                    type="date"
+                    value={manualDueDate}
+                    onChange={(e) => setManualDueDate(e.target.value)}
+                    className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="manual-crd-notes" className="block text-xs font-semibold text-stone-700 mb-1">
+                  {t(language, 'Note / Items (optional)', 'विवरण (ऐच्छिक)')}
+                </label>
+                <input
+                  id="manual-crd-notes"
+                  maxLength={180}
+                  value={manualNotes}
+                  onChange={(e) => setManualNotes(e.target.value)}
+                  placeholder={t(language, 'e.g. 2 milk tea, 1 samosa', 'जस्तै: २ दूध चिया, १ समोसा')}
+                  className="w-full min-h-[42px] rounded-xl border border-stone-300 px-3 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowCreateModal(false)}
+                className="rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium"
+              >
+                {t(language, 'Cancel', 'रद्द')}
+              </button>
+              <button
+                type="submit"
+                disabled={creatingManual}
+                className="rounded-xl bg-[#95603D] px-5 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
+              >
+                {creatingManual ? t(language, 'Saving...', 'सेभ हुँदै...') : t(language, 'Save Udharo', 'उधारो सेभ गर्नुहोस्')}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

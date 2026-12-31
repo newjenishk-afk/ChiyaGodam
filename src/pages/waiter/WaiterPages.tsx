@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BellRing, Check, Clock, PlusSquare, Search, Volume2, VolumeX, LogOut } from 'lucide-react';
+import { BellRing, Check, Clock, PlusSquare, Search, Volume2, VolumeX, LogOut, Minus, Plus, Trash2, RotateCcw, XCircle } from 'lucide-react';
 import { StaffShell } from '../../components/StaffShell';
 import { PosOrderWorkspace } from '../../components/PosOrderWorkspace';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useStaffSnapshot } from '../../hooks/useStaffSnapshot';
 import { useApp } from '../../context/AppContext';
 import { deriveTableSummary } from '../../lib/tableStatus';
@@ -18,7 +19,7 @@ import {
   t,
 } from '../../lib/i18n';
 import { dataService } from '../../services/dataService';
-import type { OrderStatus } from '../../types/domain';
+import type { Order, OrderStatus } from '../../types/domain';
 
 function useWaiterCounts() {
   const query = useStaffSnapshot();
@@ -251,6 +252,15 @@ export const WaiterOrdersPage: React.FC = () => {
   const { snap, pendingOrdersCount, openRequestsCount } = useWaiterCounts();
   const [filter, setFilter] = useState<'active' | 'all' | OrderStatus>('active');
   const [search, setSearch] = useState('');
+  const [cancelOrder, setCancelOrder] = useState<Order | null>(null);
+
+  const openSessionIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const s of snap?.sessions || []) {
+      if (s.status === 'open') set.add(s.id);
+    }
+    return set;
+  }, [snap?.sessions]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -262,13 +272,44 @@ export const WaiterOrdersPage: React.FC = () => {
     });
   }, [snap?.orders, filter, search]);
 
-  const advance = async (orderId: string, nextStatus: OrderStatus) => {
+  const advance = async (orderId: string, nextStatus: OrderStatus, reason?: string) => {
     try {
-      await dataService.updateOrderStatus(orderId, nextStatus);
+      await dataService.updateOrderStatus(orderId, nextStatus, reason);
       triggerSyncNow();
-      toast({ tone: 'success', title: `Order marked ${nextStatus}` });
+      toast({
+        tone: 'success',
+        title: nextStatus === 'cancelled'
+          ? t(language, 'Order cancelled', 'अर्डर रद्द गरियो')
+          : `Order marked ${nextStatus}`,
+      });
     } catch (err) {
       toast({ tone: 'error', title: err instanceof Error ? err.message : 'Unable to update order.' });
+    }
+  };
+
+  const editQty = async (orderId: string, itemId: string, qty: number) => {
+    try {
+      await dataService.editOrderItem(
+        orderId,
+        itemId,
+        qty <= 0 ? { isCancelled: true, reason: 'Returned / removed by waiter' } : { quantity: qty }
+      );
+      triggerSyncNow();
+      if (qty <= 0) {
+        toast({ tone: 'info', title: t(language, 'Item returned / removed', 'परिकार हटाइयो') });
+      }
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof Error ? err.message : 'Unable to edit item.' });
+    }
+  };
+
+  const restoreItem = async (orderId: string, itemId: string) => {
+    try {
+      await dataService.editOrderItem(orderId, itemId, { isCancelled: false });
+      triggerSyncNow();
+      toast({ tone: 'success', title: t(language, 'Item restored', 'परिकार पुनः थपियो') });
+    } catch (err) {
+      toast({ tone: 'error', title: err instanceof Error ? err.message : 'Unable to restore item.' });
     }
   };
 
@@ -292,7 +333,7 @@ export const WaiterOrdersPage: React.FC = () => {
             />
           </div>
           <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
-            {(['active', 'all', 'pending', 'accepted', 'preparing', 'ready', 'served'] as const).map((f) => (
+            {(['active', 'all', 'pending', 'accepted', 'preparing', 'ready', 'served', 'cancelled'] as const).map((f) => (
               <button
                 key={f}
                 type="button"
@@ -315,6 +356,7 @@ export const WaiterOrdersPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {filtered.map((order) => {
               const next = getNextOrderStatus(order.status);
+              const isVisitOpen = openSessionIds.has(order.sessionId);
               return (
                 <article key={order.id} className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
@@ -328,30 +370,92 @@ export const WaiterOrdersPage: React.FC = () => {
                   </div>
                   <div className="divide-y divide-stone-100 border-t border-stone-100 pt-2">
                     {order.items.map((item) => (
-                      <div key={item.id} className="py-1.5 flex items-center justify-between text-sm">
-                        <span className={item.isCancelled ? 'line-through text-stone-400' : ''}>
-                          {item.quantity}× {language === 'ne' ? item.productNameNe : item.productName}
+                      <div key={item.id} className="py-2 flex items-center justify-between gap-2 text-sm">
+                        <div className="min-w-0">
+                          <p className={`font-medium truncate ${item.isCancelled ? 'line-through text-stone-400' : ''}`}>
+                            {language === 'ne' ? item.productNameNe : item.productName}
+                          </p>
                           {item.options.length > 0 && (
-                            <span className="text-xs text-stone-500 ml-1.5">
-                              ({item.options.map((o) => o.label).join(', ')})
-                            </span>
+                            <p className="text-[11px] text-stone-500">
+                              {item.options.map((o) => (language === 'ne' ? o.labelNe : o.label)).join(', ')}
+                            </p>
                           )}
-                        </span>
-                        <span className="font-mono text-xs tabular-nums">{formatNPR(item.lineTotalPaisa)}</span>
+                          {item.isCancelled && (
+                            <p className="text-[11px] text-red-600">{t(language, 'Returned / removed', 'हटाइयो')}</p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isVisitOpen && !item.isCancelled && order.status !== 'cancelled' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => editQty(order.id, item.id, item.quantity - 1)}
+                                aria-label={`Decrease ${item.productName}`}
+                                className="h-7 w-7 rounded border border-stone-200 flex items-center justify-center hover:bg-stone-50"
+                              >
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <span className="w-5 text-center font-mono text-xs tabular-nums">{item.quantity}</span>
+                              <button
+                                type="button"
+                                onClick={() => editQty(order.id, item.id, item.quantity + 1)}
+                                aria-label={`Increase ${item.productName}`}
+                                className="h-7 w-7 rounded border border-stone-200 flex items-center justify-center hover:bg-stone-50"
+                              >
+                                <Plus className="h-3 w-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => editQty(order.id, item.id, 0)}
+                                aria-label={`Remove ${item.productName}`}
+                                title={t(language, 'Return / remove item', 'हटाउनुहोस्')}
+                                className="h-7 w-7 rounded border border-red-200 text-red-600 flex items-center justify-center hover:bg-red-50"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            </>
+                          )}
+                          {isVisitOpen && item.isCancelled && (
+                            <button
+                              type="button"
+                              onClick={() => restoreItem(order.id, item.id)}
+                              className="h-7 px-2 rounded border border-stone-200 text-[11px] font-medium text-stone-600 hover:bg-stone-50 inline-flex items-center gap-1"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              {t(language, 'Undo', 'फर्काउ')}
+                            </button>
+                          )}
+                          {!isVisitOpen && (
+                            <span className="font-mono text-xs text-stone-500">×{item.quantity}</span>
+                          )}
+                          <span className={`font-mono text-xs tabular-nums w-14 text-right ${item.isCancelled ? 'line-through text-stone-400' : ''}`}>{formatNPR(item.lineTotalPaisa)}</span>
+                        </div>
                       </div>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-stone-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-100">
                     <span className="font-mono text-sm font-bold text-[#174A3A] tabular-nums">{formatNPR(order.subtotalPaisa)}</span>
-                    {next && (
-                      <button
-                        type="button"
-                        onClick={() => advance(order.id, next)}
-                        className="min-h-[40px] rounded-xl bg-[#174A3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#10382C]"
-                      >
-                        {t(language, 'Mark', 'अपडेट')}: {labelOrderStatus(next, language)}
-                      </button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {isVisitOpen && order.status !== 'cancelled' && order.status !== 'served' && (
+                        <button
+                          type="button"
+                          onClick={() => setCancelOrder(order)}
+                          className="min-h-[38px] rounded-xl border border-red-200 px-3 text-xs font-medium text-red-700 hover:bg-red-50 inline-flex items-center gap-1"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                          {t(language, 'Cancel', 'रद्द')}
+                        </button>
+                      )}
+                      {next && (
+                        <button
+                          type="button"
+                          onClick={() => advance(order.id, next)}
+                          className="min-h-[38px] rounded-xl bg-[#174A3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#10382C]"
+                        >
+                          {t(language, 'Mark', 'अपडेट')}: {labelOrderStatus(next, language)}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </article>
               );
@@ -359,6 +463,23 @@ export const WaiterOrdersPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(cancelOrder)}
+        destructive
+        title={t(language, `Cancel ${cancelOrder?.orderNumber}?`, `${cancelOrder?.orderNumber} रद्द गर्ने?`)}
+        description={t(
+          language,
+          'All items in this order will be removed from the table bill.',
+          'यो अर्डरका सबै परिकार बिलबाट हटाइनेछन्।'
+        )}
+        confirmLabel={t(language, 'Cancel order', 'अर्डर रद्द गर्नुहोस्')}
+        onCancel={() => setCancelOrder(null)}
+        onConfirm={() => {
+          if (cancelOrder) advance(cancelOrder.id, 'cancelled', 'Mistaken or returned order (waiter)');
+          setCancelOrder(null);
+        }}
+      />
     </StaffShell>
   );
 };
