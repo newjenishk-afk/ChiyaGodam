@@ -4,6 +4,7 @@ import type { AuthSession, CartItem, Language, DataMode } from '../types/domain'
 import { dataService, DATA_MODE } from '../services/dataService';
 import { getSupabaseClient } from '../services/supabaseClient';
 import { mergeCartItem } from '../lib/money';
+import { playLoudBell, unlockBellAudio } from '../lib/bellSound';
 
 export interface ToastMessage {
   id: string;
@@ -34,7 +35,7 @@ interface AppContextValue {
   logout: () => Promise<void>;
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
-  playAlertTone: () => void;
+  playAlertTone: (kind?: 'order' | 'request' | 'test') => void;
   syncStatus: SyncStatus;
   lastSyncedAt: string | null;
   markSynced: (iso?: string) => void;
@@ -121,28 +122,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setSoundEnabled = useCallback((v: boolean) => {
     setSoundEnabledState(v);
     localStorage.setItem(SOUND_KEY, v ? '1' : '0');
+    if (v) {
+      unlockBellAudio();
+      playLoudBell('test');
+    }
   }, []);
 
-  const playAlertTone = useCallback(() => {
+  const playAlertTone = useCallback((kind: 'order' | 'request' | 'test' = 'order') => {
     if (!soundRef.current || typeof window === 'undefined') return;
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(660, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-      gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.28);
-    } catch {
-      // Ignore blocked autoplay
-    }
+    playLoudBell(kind);
   }, []);
 
   const setGuestBinding = useCallback((binding: GuestBinding | null) => {
@@ -243,19 +231,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setSyncStatus('connecting');
         channel = sb
           .channel('chiya-godam-live')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
             if (!active) return;
             queryClient.invalidateQueries({ queryKey: ['staff-snapshot'] });
             queryClient.invalidateQueries({ queryKey: ['guest-snapshot'] });
             setLastSyncedAt(new Date().toISOString());
-            playAlertTone();
+            if (payload.eventType === 'INSERT') {
+              playAlertTone('order');
+            }
           })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'waiter_requests' }, () => {
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'waiter_requests' }, (payload) => {
             if (!active) return;
             queryClient.invalidateQueries({ queryKey: ['staff-snapshot'] });
             queryClient.invalidateQueries({ queryKey: ['guest-snapshot'] });
             setLastSyncedAt(new Date().toISOString());
-            playAlertTone();
+            if (payload.eventType === 'INSERT') {
+              playAlertTone('request');
+            }
           })
           .on('postgres_changes', { event: '*', schema: 'public', table: 'table_sessions' }, () => {
             if (!active) return;
@@ -314,8 +306,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             queryClient.invalidateQueries({ queryKey: ['guest-snapshot'] });
             queryClient.invalidateQueries({ queryKey: ['public-menu'] });
             setLastSyncedAt(new Date().toISOString());
-            if (msg.event?.type === 'order:created' || msg.event?.type === 'request:created') {
-              playAlertTone();
+            if (msg.event?.type === 'order:created') {
+              playAlertTone('order');
+            } else if (msg.event?.type === 'request:created') {
+              playAlertTone('request');
             }
           }
         } catch {

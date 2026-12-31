@@ -2,7 +2,7 @@
 -- Safe to run multiple times (idempotent).
 
 INSERT INTO public.shop_settings (id, shop_name, shop_name_ne, address, phone)
-VALUES (1, 'Chiya Godam', 'चिया गोदाम', 'Patan Durbar Road, Lalitpur, Nepal', '+977 1-5520148')
+VALUES (1, 'Chiya Godam', 'चिया गोदाम', 'Sitapaila, Kathmandu, Nepal', '+977 1-5520148')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.restaurant_tables (code, name, name_ne, seats) VALUES

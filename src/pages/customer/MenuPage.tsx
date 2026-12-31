@@ -219,7 +219,7 @@ export const MenuPage: React.FC = () => {
               <p className="text-xs font-medium tracking-wide text-[#D6A65D]">
                 {activeTable
                   ? `${language === 'ne' ? activeTable.nameNe : activeTable.name} · ${t(language, UI_COPY.tableReadOnly.en, UI_COPY.tableReadOnly.ne)}`
-                  : t(language, 'Patan Durbar Road · Lalitpur', 'पाटन दरबार रोड · ललितपुर')}
+                  : t(language, 'Sitapaila · Kathmandu', 'सीतापाइला · काठमाडौं')}
               </p>
               <h1 className="mt-2.5 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight text-white">
                 {activeTable

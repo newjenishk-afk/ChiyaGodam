@@ -9,6 +9,7 @@ import { useApp } from '../../context/AppContext';
 import { deriveTableSummary } from '../../lib/tableStatus';
 import { formatNPR } from '../../lib/money';
 import { formatElapsed, formatKathmanduTime } from '../../lib/dates';
+import { playLoudBell, unlockBellAudio } from '../../lib/bellSound';
 import {
   getNextOrderStatus,
   getTableStatusClasses,
@@ -618,21 +619,40 @@ export const WaiterProfilePage: React.FC = () => {
           <h2 className="text-xl font-bold text-[#202824]">{session?.user.displayName}</h2>
           <p className="text-sm text-stone-500">@{session?.user.username} · {t(language, 'Waiter', 'वेटर')}</p>
         </div>
-        <div className="border-t border-stone-100 pt-4 flex items-center justify-between">
+        <div className="border-t border-stone-100 pt-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-[#202824]">{t(language, 'Notification sounds', 'सूचना आवाज')}</p>
-            <p className="text-xs text-stone-500">{t(language, 'Play a soft chime for new orders and calls.', 'नयाँ अर्डर र अनुरोधमा हल्का आवाज बजाउनुहोस्।')}</p>
+            <p className="text-xs text-stone-500">
+              {t(
+                language,
+                'Play a loud brass bell for new orders and calls.',
+                'नयाँ अर्डर र अनुरोधमा ठूलो घण्टी बजाउनुहोस्।'
+              )}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setSoundEnabled(!soundEnabled)}
-            className={`min-h-[40px] rounded-xl px-4 text-xs font-semibold inline-flex items-center gap-1.5 ${
-              soundEnabled ? 'bg-[#174A3A] text-white' : 'bg-stone-100 text-stone-700'
-            }`}
-          >
-            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            {soundEnabled ? 'On' : 'Off'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                unlockBellAudio();
+                playLoudBell('test');
+              }}
+              className="min-h-[40px] rounded-xl border border-[#C67B35]/40 bg-[#F8F5EE] px-3.5 text-xs font-semibold text-[#174A3A] hover:bg-[#EFE8D8] inline-flex items-center gap-1.5"
+            >
+              <BellRing className="h-3.5 w-3.5 text-[#C67B35]" />
+              {t(language, 'Test bell', 'घण्टी टेस्ट')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className={`min-h-[40px] rounded-xl px-4 text-xs font-semibold inline-flex items-center gap-1.5 ${
+                soundEnabled ? 'bg-[#174A3A] text-white' : 'bg-stone-100 text-stone-700'
+              }`}
+            >
+              {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              {soundEnabled ? 'On' : 'Off'}
+            </button>
+          </div>
         </div>
         <p className="text-xs text-stone-500 border-t border-stone-100 pt-4 leading-relaxed">
           {t(

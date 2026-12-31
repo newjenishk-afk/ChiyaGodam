@@ -153,7 +153,7 @@ export const CustomerShell: React.FC<{
       {/* Quiet footer (Desktop + Mobile Staff Login access) */}
       <footer className="border-t border-stone-200 bg-white py-4 md:py-6 px-4 md:px-8 pb-20 md:pb-6 text-xs text-stone-500">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-center sm:text-left">{t(language, 'Chiya Godam · Patan Durbar Road, Lalitpur', 'चिया गोदाम · पाटन दरबार रोड, ललितपुर')}</p>
+          <p className="text-center sm:text-left">{t(language, 'Chiya Godam · Sitapaila, Kathmandu', 'चिया गोदाम · सीतापाइला, काठमाडौं')}</p>
           <div className="flex flex-wrap items-center justify-center gap-4 md:gap-5">
             <span className="hidden md:inline">{t(language, 'Open 06:30 AM – 08:30 PM', 'खुला ६:३० बिहान – ८:३० बेलुका')}</span>
             <Link

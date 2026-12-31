@@ -6,7 +6,7 @@
 ALTER TABLE public.shop_settings
   ADD COLUMN IF NOT EXISTS tagline TEXT NOT NULL DEFAULT 'Slow-brewed Himalayan tea, warm snacks, and honest hospitality.',
   ADD COLUMN IF NOT EXISTS tagline_ne TEXT NOT NULL DEFAULT 'हिमाली चिया, ताजा खाजा र न्यानो आतिथ्य।',
-  ADD COLUMN IF NOT EXISTS address_ne TEXT NOT NULL DEFAULT 'पाटन दरबार रोड, ललितपुर, नेपाल',
+  ADD COLUMN IF NOT EXISTS address_ne TEXT NOT NULL DEFAULT 'सीतापाइला, काठमाडौं, नेपाल',
   ADD COLUMN IF NOT EXISTS sound_enabled BOOLEAN NOT NULL DEFAULT false;
 
 ALTER TABLE public.products

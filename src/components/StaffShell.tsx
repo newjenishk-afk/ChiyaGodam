@@ -261,7 +261,8 @@ export const StaffShell: React.FC<{
             <button
               type="button"
               onClick={() => setSoundEnabled(!soundEnabled)}
-              aria-label={soundEnabled ? 'Mute alert sounds' : 'Enable alert sounds'}
+              aria-label={soundEnabled ? 'Mute bell alerts' : 'Enable loud bell alerts'}
+              title={soundEnabled ? 'Bell alerts ON (click to mute)' : 'Enable loud bell alerts'}
               className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-200 bg-white text-stone-700 hover:bg-stone-50"
             >
               {soundEnabled ? <Volume2 className="h-4 w-4 text-[#174A3A]" /> : <VolumeX className="h-4 w-4 text-stone-400" />}
